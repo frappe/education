@@ -12,6 +12,15 @@ class Course(Document):
 		self.validate_registration_fee()
 		self.validate_grade_templates()
 		self.validate_duplicate_grade_templates()
+		self.validate_next_course()
+
+	def validate_next_course(self):
+		if self.is_final_level:
+			self.next_course = None
+			return
+
+		if self.next_course and self.next_course == self.name:
+			frappe.throw(_("A course cannot be its own next course."))
 
 	def validate_registration_fee(self):
 		if self.registration_fee:

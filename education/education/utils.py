@@ -1,5 +1,7 @@
 # Copyright (c) 2015, Frappe Technologies and contributors
 
+from contextlib import contextmanager
+
 import frappe
 from frappe import _
 
@@ -425,3 +427,77 @@ def check_quiz_completion(quiz, enrollment_name):
 		if result == "Pass":
 			status = True
 	return status, score, result, time_taken
+
+
+ADMISSIONS_STAFF_ROLES = ("Academics User", "Education Manager", "System Manager")
+
+
+@contextmanager
+def as_administrator():
+	"""Run accounting steps the school takes on a website user's behalf, such as invoicing a
+	deposit when an applicant accepts an offer. ERPNext checks the session user's access to
+	accounts even when permissions are ignored, so the steps run as Administrator."""
+	user = frappe.session.user
+	if user == "Administrator":
+		yield
+		return
+
+	frappe.set_user("Administrator")
+	try:
+		yield
+	finally:
+		frappe.set_user(user)
+
+
+def is_admissions_staff(user=None):
+	"""True for users who run admissions from the desk, as opposed to applicants."""
+	user = user or frappe.session.user
+	if user == "Administrator":
+		return True
+	return bool(set(frappe.get_roles(user)) & set(ADMISSIONS_STAFF_ROLES))
+
+
+def make_student_invoice(student, item_code, amount, company, campus=None, posting_date=None):
+	"""Create and submit a one-line Sales Invoice for a student, such as a registration fee or deposit."""
+	from frappe.utils import today
+
+	from education.education.doctype.campus.campus import apply_campus_to_invoice
+
+	customer = frappe.db.get_value("Student", student, "customer")
+	if not customer:
+		frappe.throw(_("Student {0} does not have a linked Customer.").format(student))
+
+	posting_date = posting_date or today()
+	invoice = frappe.new_doc("Sales Invoice")
+	invoice.customer = customer
+	invoice.student = student
+	invoice.company = company
+	invoice.posting_date = posting_date
+	invoice.set_posting_time = 1
+	invoice.due_date = posting_date
+	invoice.append("items", {"item_code": item_code, "qty": 1, "rate": amount})
+	apply_campus_to_invoice(invoice, campus)
+	invoice.insert(ignore_permissions=True)
+	invoice.submit()
+	return invoice
+
+
+def get_student_outstanding(student):
+	"""Unpaid amount on the student's submitted Sales Invoices and legacy Fees."""
+	from frappe.query_builder.functions import Coalesce, Sum
+
+	invoice = frappe.qb.DocType("Sales Invoice")
+	invoiced = (
+		frappe.qb.from_(invoice)
+		.select(Coalesce(Sum(invoice.outstanding_amount), 0))
+		.where((invoice.student == student) & (invoice.docstatus == 1))
+	).run()[0][0]
+
+	fees = frappe.qb.DocType("Fees")
+	legacy = (
+		frappe.qb.from_(fees)
+		.select(Coalesce(Sum(fees.outstanding_amount), 0))
+		.where((fees.student == student) & (fees.docstatus == 1))
+	).run()[0][0]
+
+	return (invoiced or 0) + (legacy or 0)

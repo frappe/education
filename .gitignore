@@ -13,3 +13,5 @@ education/www/student-portal.html
 ./node_modules
 .vscode
 docs/
+plan.yaml
+admissions_and_enrolment.yaml

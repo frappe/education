@@ -49,7 +49,9 @@ class StudentBatchName(Document):
 
 def get_batch_strength(batch):
 	"""Return the number of students enrolled in the batch."""
-	return frappe.db.count("Course Enrollment", {"student_batch": batch, "docstatus": 1})
+	return frappe.db.count(
+		"Course Enrollment", {"student_batch": batch, "docstatus": 1, "status": ("!=", "Finished")}
+	)
 
 
 def get_batch_occupancy(batch, exclude_applicant=None, exclude_enrollment=None):
@@ -57,7 +59,8 @@ def get_batch_occupancy(batch, exclude_applicant=None, exclude_enrollment=None):
 	if not batch:
 		return 0
 
-	enrollment_filters = {"student_batch": batch, "docstatus": 1}
+	# finished enrollments (last year's students in a reused batch) do not hold a seat
+	enrollment_filters = {"student_batch": batch, "docstatus": 1, "status": ("!=", "Finished")}
 	if exclude_enrollment:
 		enrollment_filters["name"] = ("!=", exclude_enrollment)
 
@@ -138,6 +141,6 @@ def get_batch_students(batch, include_inactive=0):
 	)
 
 	if not cint(include_inactive):
-		query = query.where(student.enabled == 1)
+		query = query.where(student.enabled == 1).where(enrollment.status != "Finished")
 
 	return query.run(as_dict=True)

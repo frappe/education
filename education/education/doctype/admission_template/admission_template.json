@@ -1,0 +1,194 @@
+{
+ "actions": [],
+ "autoname": "field:template_name",
+ "creation": "2026-12-02 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "template_name",
+  "company",
+  "column_break_main",
+  "disabled",
+  "instructions_section",
+  "instructions",
+  "documents_section",
+  "required_documents",
+  "eligibility_section",
+  "eligibility_rules",
+  "process_section",
+  "requires_interview",
+  "requires_offer_acceptance",
+  "offer_validity_days",
+  "deposit_section",
+  "deposit_item",
+  "deposit_amount",
+  "column_break_deposit",
+  "deposit_before_enrolment"
+ ],
+ "fields": [
+  {
+   "fieldname": "template_name",
+   "fieldtype": "Data",
+   "label": "Template Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled"
+  },
+  {
+   "fieldname": "instructions_section",
+   "fieldtype": "Section Break",
+   "label": "Instructions"
+  },
+  {
+   "description": "Shown on the public admission page.",
+   "fieldname": "instructions",
+   "fieldtype": "Text Editor",
+   "label": "Instructions for Applicants"
+  },
+  {
+   "fieldname": "documents_section",
+   "fieldtype": "Section Break",
+   "label": "Required Documents"
+  },
+  {
+   "fieldname": "required_documents",
+   "fieldtype": "Table",
+   "label": "Required Documents",
+   "options": "Admission Template Document"
+  },
+  {
+   "fieldname": "eligibility_section",
+   "fieldtype": "Section Break",
+   "label": "Eligibility"
+  },
+  {
+   "fieldname": "eligibility_rules",
+   "fieldtype": "Table",
+   "label": "Eligibility Rules",
+   "options": "Admission Eligibility Rule"
+  },
+  {
+   "fieldname": "process_section",
+   "fieldtype": "Section Break",
+   "label": "Admission Process"
+  },
+  {
+   "default": "0",
+   "description": "An offer can be made only after an interview or test with the result Pass.",
+   "fieldname": "requires_interview",
+   "fieldtype": "Check",
+   "label": "Requires Interview or Test"
+  },
+  {
+   "default": "1",
+   "description": "Staff make an offer and the applicant accepts it. When off, staff approve applicants directly.",
+   "fieldname": "requires_offer_acceptance",
+   "fieldtype": "Check",
+   "label": "Requires Offer Acceptance"
+  },
+  {
+   "default": "14",
+   "depends_on": "requires_offer_acceptance",
+   "description": "0 means the offer does not expire.",
+   "fieldname": "offer_validity_days",
+   "fieldtype": "Int",
+   "label": "Offer Valid For (Days)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "deposit_section",
+   "fieldtype": "Section Break",
+   "label": "Deposit"
+  },
+  {
+   "description": "Set the item's income account to a liability account, such as Admission Deposits, so the deposit is not booked as revenue.",
+   "fieldname": "deposit_item",
+   "fieldtype": "Link",
+   "label": "Deposit Item",
+   "link_filters": "[[\"Item\",\"is_stock_item\",\"=\",0]]",
+   "options": "Item"
+  },
+  {
+   "fieldname": "deposit_amount",
+   "fieldtype": "Currency",
+   "label": "Deposit Amount",
+   "non_negative": 1,
+   "options": "Company:company:default_currency"
+  },
+  {
+   "fieldname": "column_break_deposit",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "deposit_before_enrolment",
+   "fieldtype": "Check",
+   "label": "Deposit Must Be Paid Before Enrolment"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [
+  {
+   "link_doctype": "Admission Register",
+   "link_fieldname": "admission_template"
+  }
+ ],
+ "modified": "2026-12-02 19:16:12.800067",
+ "modified_by": "Administrator",
+ "module": "Education",
+ "name": "Admission Template",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Education Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Academics User"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

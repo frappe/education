@@ -1,0 +1,270 @@
+{
+ "actions": [],
+ "autoname": "format:EDU-PROM-{YYYY}-{#####}",
+ "creation": "2026-12-02 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "from_academic_term",
+  "from_course",
+  "from_student_batch",
+  "column_break_from",
+  "to_admission_register",
+  "to_academic_term",
+  "campus",
+  "enrollment_date",
+  "targets_section",
+  "to_course",
+  "to_student_batch",
+  "to_fee_term",
+  "column_break_targets",
+  "repeat_student_batch",
+  "leaving_date",
+  "students_section",
+  "get_students",
+  "students",
+  "status_section",
+  "status",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "from_academic_term",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "From Academic Term",
+   "options": "Academic Term",
+   "reqd": 1
+  },
+  {
+   "fieldname": "from_course",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "From Course",
+   "options": "Course",
+   "reqd": 1
+  },
+  {
+   "fieldname": "from_student_batch",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "From Student Batch",
+   "options": "Student Batch Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_from",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "A submitted Admission Register of type Continuing for the next year.",
+   "fieldname": "to_admission_register",
+   "fieldtype": "Link",
+   "label": "To Admission Register",
+   "options": "Admission Register",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "to_admission_register.academic_term",
+   "fieldname": "to_academic_term",
+   "fieldtype": "Link",
+   "label": "To Academic Term",
+   "options": "Academic Term",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "to_admission_register.campus",
+   "fieldname": "campus",
+   "fieldtype": "Link",
+   "label": "Campus",
+   "options": "Campus",
+   "read_only": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "enrollment_date",
+   "fieldtype": "Date",
+   "label": "Enrollment Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "targets_section",
+   "fieldtype": "Section Break",
+   "label": "Targets"
+  },
+  {
+   "description": "Defaults to the next course set on the From Course.",
+   "fieldname": "to_course",
+   "fieldtype": "Link",
+   "label": "Promote To Course",
+   "options": "Course"
+  },
+  {
+   "fieldname": "to_student_batch",
+   "fieldtype": "Link",
+   "label": "Promote To Batch",
+   "options": "Student Batch Name"
+  },
+  {
+   "fetch_from": "to_course.fee_term",
+   "fetch_if_empty": 1,
+   "fieldname": "to_fee_term",
+   "fieldtype": "Link",
+   "label": "Fee Term",
+   "options": "Fee Term"
+  },
+  {
+   "fieldname": "column_break_targets",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Batch of the From Course for students who repeat the year.",
+   "fieldname": "repeat_student_batch",
+   "fieldtype": "Link",
+   "label": "Repeat In Batch",
+   "options": "Student Batch Name"
+  },
+  {
+   "description": "Used for students who leave or graduate.",
+   "fieldname": "leaving_date",
+   "fieldtype": "Date",
+   "label": "Leaving Date"
+  },
+  {
+   "fieldname": "students_section",
+   "fieldtype": "Section Break",
+   "label": "Students"
+  },
+  {
+   "fieldname": "get_students",
+   "fieldtype": "Button",
+   "label": "Get Students"
+  },
+  {
+   "fieldname": "students",
+   "fieldtype": "Table",
+   "label": "Students",
+   "options": "Student Promotion Student"
+  },
+  {
+   "fieldname": "status_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Draft\nQueued\nIn Progress\nCompleted\nPartly Failed\nCancelled",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Student Promotion",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [
+  {
+   "link_doctype": "Course Enrollment",
+   "link_fieldname": "student_promotion"
+  }
+ ],
+ "modified": "2026-12-02 19:16:12.800067",
+ "modified_by": "Administrator",
+ "module": "Education",
+ "name": "Student Promotion",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Education Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Academics User",
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [
+  {
+   "color": "Gray",
+   "title": "Draft"
+  },
+  {
+   "color": "Blue",
+   "title": "Queued"
+  },
+  {
+   "color": "Orange",
+   "title": "In Progress"
+  },
+  {
+   "color": "Green",
+   "title": "Completed"
+  },
+  {
+   "color": "Red",
+   "title": "Partly Failed"
+  },
+  {
+   "color": "Red",
+   "title": "Cancelled"
+  }
+ ],
+ "track_changes": 1
+}

@@ -15,6 +15,9 @@ STATUS_ADMISSION_OPEN = "Admission Open"
 STATUS_CLOSED = "Closed"
 STATUS_CANCELLED = "Cancelled"
 
+REGISTER_TYPE_NEW_INTAKE = "New Intake"
+REGISTER_TYPE_CONTINUING = "Continuing"
+
 APPLICATION_ALLOWED_STATUSES = (STATUS_ADMISSION_OPEN,)
 ENROLLMENT_ALLOWED_STATUSES = (STATUS_ADMISSION_OPEN, STATUS_CLOSED)
 WEBSITE_VISIBLE_STATUSES = (STATUS_PUBLISHED, STATUS_ADMISSION_OPEN)
@@ -22,6 +25,13 @@ WEBSITE_VISIBLE_STATUSES = (STATUS_PUBLISHED, STATUS_ADMISSION_OPEN)
 STATUS_TRANSITIONS = {
 	STATUS_SUBMITTED: {STATUS_PUBLISHED, STATUS_CLOSED},
 	STATUS_PUBLISHED: {STATUS_SUBMITTED, STATUS_ADMISSION_OPEN, STATUS_CLOSED},
+	STATUS_ADMISSION_OPEN: {STATUS_CLOSED},
+	STATUS_CLOSED: {STATUS_ADMISSION_OPEN},
+}
+
+# Continuing registers only take enrollments from Student Promotion, so they skip the website.
+CONTINUING_STATUS_TRANSITIONS = {
+	STATUS_SUBMITTED: {STATUS_ADMISSION_OPEN, STATUS_CLOSED},
 	STATUS_ADMISSION_OPEN: {STATUS_CLOSED},
 	STATUS_CLOSED: {STATUS_ADMISSION_OPEN},
 }
@@ -36,8 +46,10 @@ class AdmissionRegister(WebsiteGenerator):
 
 		self.set_title()
 		self.set_route()
-		self.published = cint(self.docstatus == 1 and self.status in WEBSITE_VISIBLE_STATUSES)
+		self.published = cint(self.is_published())
 		self.validate_academic_term()
+		self.set_age_as_of_date()
+		self.validate_admission_template()
 		validate_campus(self)
 
 		if self.end_date < self.start_date:
@@ -64,7 +76,7 @@ class AdmissionRegister(WebsiteGenerator):
 		if self.max_number_of_admissions < 1:
 			frappe.throw(_("Max Number of Admissions must be greater than 0"))
 
-		if self.minimum_age < 1:
+		if not self.is_continuing() and cint(self.minimum_age) < 1:
 			frappe.throw(_("Minimum Age must be greater than 0"))
 
 		if self.admission_based_on == "Program":
@@ -81,6 +93,29 @@ class AdmissionRegister(WebsiteGenerator):
 			frappe.throw(
 				_("Academic Term {0} does not belong to Academic Year {1}").format(
 					frappe.bold(self.academic_term), frappe.bold(self.academic_year)
+				)
+			)
+
+	def is_continuing(self):
+		return self.register_type == REGISTER_TYPE_CONTINUING
+
+	def is_published(self):
+		return self.docstatus == 1 and not self.is_continuing() and self.status in WEBSITE_VISIBLE_STATUSES
+
+	def set_age_as_of_date(self):
+		if self.is_continuing() or self.age_as_of_date or not self.academic_year:
+			return
+		self.age_as_of_date = frappe.db.get_value("Academic Year", self.academic_year, "year_start_date")
+
+	def validate_admission_template(self):
+		if not self.admission_template:
+			return
+
+		template_company = frappe.db.get_value("Admission Template", self.admission_template, "company")
+		if template_company and template_company != self.company:
+			frappe.throw(
+				_("Admission Template {0} belongs to Company {1}.").format(
+					frappe.bold(self.admission_template), frappe.bold(template_company)
 				)
 			)
 
@@ -161,7 +196,8 @@ class AdmissionRegister(WebsiteGenerator):
 			self.sync_website_published()
 			return
 
-		allowed = STATUS_TRANSITIONS.get(self.status, set())
+		transitions = CONTINUING_STATUS_TRANSITIONS if self.is_continuing() else STATUS_TRANSITIONS
+		allowed = transitions.get(self.status, set())
 		if status not in allowed:
 			frappe.throw(
 				_("Cannot change status from {0} to {1}.").format(
@@ -175,7 +211,7 @@ class AdmissionRegister(WebsiteGenerator):
 		self.notify_update()
 
 	def sync_website_published(self):
-		published = cint(self.docstatus == 1 and self.status in WEBSITE_VISIBLE_STATUSES)
+		published = cint(self.is_published())
 		if not self.route:
 			self.db_set("route", self.make_route())
 		if cint(self.published) != published:
@@ -199,6 +235,7 @@ class AdmissionRegister(WebsiteGenerator):
 		context.show_sidebar = True
 		context.title = self.title or self.name
 		context.show_apply_button = self.status == STATUS_ADMISSION_OPEN
+		context.admission_template = self.get_template_details()
 		context.parents = [
 			{
 				"name": "admission-registers",
@@ -207,6 +244,39 @@ class AdmissionRegister(WebsiteGenerator):
 			}
 		]
 		return context
+
+	def get_template_details(self):
+		"""Instructions, required documents and eligibility rules shown to applicants."""
+		if not self.admission_template:
+			return None
+
+		template = frappe.get_cached_doc("Admission Template", self.admission_template)
+		return frappe._dict(
+			instructions=template.instructions,
+			required_documents=[
+				frappe._dict(
+					document_type=row.document_type,
+					mandatory=row.mandatory,
+					instructions=row.instructions,
+				)
+				for row in template.required_documents
+			],
+			eligibility_rules=[
+				row.message or f"{_(row.criterion)} {row.operator} {row.value}"
+				for row in template.eligibility_rules
+			],
+		)
+
+	@frappe.whitelist(methods=["POST"])
+	def offer_next_waitlisted(self):
+		"""Return the applicant who has waited longest, for staff to offer the free place to."""
+		self.check_permission("read")
+		return frappe.db.get_value(
+			"Student Applicant",
+			{"admission_register": self.name, "application_status": "Waitlisted"},
+			"name",
+			order_by="application_date asc, creation asc",
+		)
 
 	@frappe.whitelist()
 	def get_course_details(self):
@@ -229,7 +299,11 @@ def get_list_context(context=None):
 			"no_breadcrumbs": False,
 			"allow_guest": True,
 			"order_by": "start_date asc",
-			"filters": {"docstatus": 1, "end_date": [">=", today()]},
+			"filters": {
+				"docstatus": 1,
+				"end_date": [">=", today()],
+				"register_type": ["!=", REGISTER_TYPE_CONTINUING],
+			},
 			"row_template": "education/doctype/admission_register/templates/admission_register_row.html",
 		}
 	)

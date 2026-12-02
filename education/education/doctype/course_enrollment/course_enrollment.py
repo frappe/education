@@ -13,7 +13,6 @@ from education.education.doctype.admission_register.admission_register import (
 	ENROLLMENT_ALLOWED_STATUSES,
 )
 from education.education.doctype.campus.campus import (
-	apply_campus_to_invoice,
 	set_campus_from_register,
 	validate_campus,
 )
@@ -25,6 +24,10 @@ from education.education.doctype.fee_plan.fee_plan import (
 from education.education.doctype.student_batch_name.student_batch_name import (
 	validate_batch_capacity,
 )
+from education.education.utils import make_student_invoice
+
+STATUS_RUNNING = "Running"
+STATUS_FINISHED = "Finished"
 
 BILLING_NOT_APPLICABLE = "Not Applicable"
 BILLING_PENDING = "Pending"
@@ -175,28 +178,14 @@ class CourseEnrollment(Document):
 
 		frappe.db.savepoint("registration_fee_invoice")
 		try:
-			customer = frappe.db.get_value("Student", self.student, "customer")
-			if not customer:
-				frappe.throw(_("Student {0} does not have a linked Customer.").format(self.student))
-
-			invoice = frappe.new_doc("Sales Invoice")
-			invoice.customer = customer
-			invoice.student = self.student
-			invoice.company = self.company
-			invoice.posting_date = self.enrollment_date
-			invoice.set_posting_time = 1
-			invoice.due_date = self.enrollment_date
-			invoice.append(
-				"items",
-				{
-					"item_code": student_applicant.registration_fee_item,
-					"qty": 1,
-					"rate": student_applicant.registration_fee_amount,
-				},
+			make_student_invoice(
+				self.student,
+				student_applicant.registration_fee_item,
+				student_applicant.registration_fee_amount,
+				self.company,
+				campus=self.campus,
+				posting_date=self.enrollment_date,
 			)
-			apply_campus_to_invoice(invoice, self.campus)
-			invoice.insert(ignore_permissions=True)
-			invoice.submit()
 		except Exception as e:
 			frappe.db.rollback(save_point="registration_fee_invoice")
 			frappe.log_error(
@@ -428,14 +417,25 @@ class CourseEnrollment(Document):
 			)
 
 	def validate_duplication(self):
-		enrollment = frappe.db.exists(
+		"""A student can take a course again (repeat it) only after the earlier enrollment
+		in it is Finished, and only in a different academic term."""
+		earlier = frappe.get_all(
 			"Course Enrollment",
-			{
+			filters={
 				"student": self.student,
 				"course": self.course,
 				"name": ("!=", self.name),
 				"docstatus": 1,
 			},
+			fields=["name", "status", "academic_term"],
+		)
+		enrollment = next(
+			(
+				row.name
+				for row in earlier
+				if row.status != STATUS_FINISHED or row.academic_term == self.academic_term
+			),
+			None,
 		)
 		if enrollment:
 			frappe.throw(
@@ -647,7 +647,10 @@ def get_enrolled_subject_names(student, course, student_batch=None):
 	if student_batch:
 		filters["student_batch"] = student_batch
 
-	enrollment_name = frappe.db.get_value("Course Enrollment", filters, "name")
+	# a student who repeats a course has several enrollments in it: use the latest
+	enrollment_name = frappe.db.get_value(
+		"Course Enrollment", filters, "name", order_by="enrollment_date desc, creation desc"
+	)
 	if enrollment_name:
 		subjects = frappe.get_all(
 			"Course Enrollment Subject",
@@ -670,13 +673,18 @@ def get_enrolled_subject_names(student, course, student_batch=None):
 
 @frappe.whitelist()
 def get_allowed_courses(admission_register: str, student: str | None = None):
-	"""Return register courses the student is not yet enrolled in."""
+	"""Return register courses the student is not currently enrolled in."""
 	courses = get_register_courses(admission_register)
 
 	if student and courses:
 		enrolled = frappe.get_all(
 			"Course Enrollment",
-			filters={"student": student, "course": ("in", courses)},
+			filters={
+				"student": student,
+				"course": ("in", courses),
+				"docstatus": 1,
+				"status": ("!=", STATUS_FINISHED),
+			},
 			pluck="course",
 		)
 		courses = [course for course in courses if course not in enrolled]

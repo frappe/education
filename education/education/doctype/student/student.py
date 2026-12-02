@@ -67,27 +67,37 @@ class Student(Document):
 			frappe.throw(_("Joining Date can not be greater than Leaving Date"))
 
 	def validate_user(self):
-		"""Create a website user for student creation if not already exists"""
-		if (
-			not frappe.db.get_single_value("Education Settings", "user_creation_skip")
-			and not self.user
-			and not frappe.db.exists("User", self.email_address)
-		):
-			student_user = frappe.get_doc(
-				{
-					"doctype": "User",
-					"first_name": self.first_name,
-					"last_name": self.last_name,
-					"email": self.email_address,
-					"gender": self.gender,
-					"send_welcome_email": 1,
-					"user_type": "Website User",
-				}
-			)
-			student_user.add_roles("Student")
-			student_user.save(ignore_permissions=True)
+		"""Link the student's user, creating a website user if none exists for the email."""
+		if frappe.db.get_single_value("Education Settings", "user_creation_skip") or self.user:
+			return
 
-			self.user = student_user.name
+		if frappe.db.exists("User", self.email_address):
+			# such as an applicant who signed up on the website before being admitted
+			self.link_existing_user()
+			return
+
+		student_user = frappe.get_doc(
+			{
+				"doctype": "User",
+				"first_name": self.first_name,
+				"last_name": self.last_name,
+				"email": self.email_address,
+				"gender": self.gender,
+				"send_welcome_email": 1,
+				"user_type": "Website User",
+				"roles": [{"role": "Student"}],
+			}
+		)
+		# the student may be created by an applicant accepting an offer on the website
+		student_user.insert(ignore_permissions=True)
+		self.user = student_user.name
+
+	def link_existing_user(self):
+		user = frappe.get_doc("User", self.email_address)
+		if "Student" not in {row.role for row in user.roles}:
+			user.append("roles", {"role": "Student"})
+			user.save(ignore_permissions=True)
+		self.user = user.name
 
 	def check_unique(self):
 		"""Validates if the Student Applicant is Unique"""
@@ -116,7 +126,8 @@ class Student(Document):
 			customer.customer_group = self.customer_group
 		customer.customer_name = self.student_name
 		customer.image = self.image
-		customer.save()
+		# the customer follows the student, whoever was allowed to save the student
+		customer.save(ignore_permissions=True)
 
 		frappe.msgprint(_("Customer {0} updated").format(customer.name), alert=True)
 
@@ -130,7 +141,7 @@ class Student(Document):
 				"customer_type": "Individual",
 				"image": self.image,
 			}
-		).insert()
+		).insert(ignore_permissions=True)
 
 		frappe.db.set_value("Student", self.name, "customer", customer.name)
 		frappe.msgprint(

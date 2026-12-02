@@ -7,7 +7,6 @@ import json
 import frappe
 from frappe import _
 from frappe.email.doctype.email_group.email_group import add_subscribers
-from frappe.model.mapper import get_mapped_doc
 from frappe.utils import cstr, flt, getdate, today
 from frappe.utils.dateutils import get_dates_from_timegrain
 
@@ -26,37 +25,6 @@ def get_course(program):
 		fields=["name as course", "course_name"],
 		order_by="course_name asc",
 	)
-
-
-@frappe.whitelist()
-def enroll_student(source_name: str):
-	"""Creates a Student Record and a Course Enrollment.
-
-	:param source_name: Student Applicant.
-	"""
-	frappe.publish_realtime("enroll_student_progress", {"progress": [1, 4]}, user=frappe.session.user)
-	student = get_mapped_doc(
-		"Student Applicant",
-		source_name,
-		{
-			"Student Applicant": {
-				"doctype": "Student",
-				"field_map": {
-					"name": "student_applicant",
-				},
-			}
-		},
-		ignore_permissions=True,
-	)
-	student.save()
-
-	applicant = frappe.get_doc("Student Applicant", source_name)
-	applicant.db_set("student", student.name)
-	applicant.student = student.name
-	enrollment = applicant.create_course_enrollment()
-
-	frappe.publish_realtime("enroll_student_progress", {"progress": [2, 4]}, user=frappe.session.user)
-	return enrollment
 
 
 @frappe.whitelist()

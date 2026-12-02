@@ -1,0 +1,68 @@
+{
+ "actions": [],
+ "creation": "2026-12-02 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "criterion",
+  "operator",
+  "value",
+  "on_fail",
+  "message"
+ ],
+ "fields": [
+  {
+   "fieldname": "criterion",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Criterion",
+   "options": "Age\nPrevious Score\nGender\nNationality\nCountry\nIs Already a Student",
+   "reqd": 1
+  },
+  {
+   "fieldname": "operator",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Operator",
+   "options": "=\n!=\n>\n>=\n<\n<=\nin\nnot in",
+   "reqd": 1
+  },
+  {
+   "description": "For 'in' and 'not in', separate values with commas. For Is Already a Student, use Yes or No.",
+   "fieldname": "value",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Value",
+   "reqd": 1
+  },
+  {
+   "default": "Reject",
+   "fieldname": "on_fail",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "If Not Met",
+   "options": "Reject\nFlag for Review",
+   "reqd": 1
+  },
+  {
+   "description": "Shown to the applicant when the rule is not met.",
+   "fieldname": "message",
+   "fieldtype": "Small Text",
+   "label": "Message"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-02 19:16:12.800067",
+ "modified_by": "Administrator",
+ "module": "Education",
+ "name": "Admission Eligibility Rule",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

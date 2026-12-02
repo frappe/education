@@ -187,7 +187,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Admissions",
-   "link_count": 2,
+   "link_count": 6,
    "link_type": "DocType",
    "onboard": 0,
    "type": "Card Break"
@@ -208,6 +208,46 @@
    "label": "Student Admission",
    "link_count": 0,
    "link_to": "Student Admission",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Admission Register",
+   "link_count": 0,
+   "link_to": "Admission Register",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Admission Interview",
+   "link_count": 0,
+   "link_to": "Admission Interview",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Admission Template",
+   "link_count": 0,
+   "link_to": "Admission Template",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Admission Document Type",
+   "link_count": 0,
+   "link_to": "Admission Document Type",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -462,7 +502,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Tools",
-   "link_count": 5,
+   "link_count": 6,
    "link_type": "DocType",
    "onboard": 0,
    "type": "Card Break"
@@ -515,6 +555,16 @@
    "link_type": "DocType",
    "onboard": 0,
    "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Student Promotion",
+   "link_count": 0,
+   "link_to": "Student Promotion",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
   },
   {
    "hidden": 0,
@@ -748,7 +798,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-10-30 13:29:23.914802",
+ "modified": "2026-12-02 19:16:12.800067",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Education",

@@ -1,0 +1,119 @@
+{
+ "actions": [],
+ "creation": "2026-12-02 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "student",
+  "student_name",
+  "outcome",
+  "overall_grade",
+  "outstanding_amount",
+  "row_status",
+  "column_break_main",
+  "from_enrollment",
+  "reason_for_leaving",
+  "new_enrollment",
+  "error"
+ ],
+ "fields": [
+  {
+   "fieldname": "student",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Student",
+   "options": "Student",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "student.student_name",
+   "fieldname": "student_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Student Name",
+   "read_only": 1
+  },
+  {
+   "default": "Promote",
+   "fieldname": "outcome",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Outcome",
+   "options": "Promote\nRepeat\nLeave\nGraduate",
+   "reqd": 1
+  },
+  {
+   "fieldname": "overall_grade",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Overall Grade",
+   "read_only": 1
+  },
+  {
+   "description": "Unpaid invoices stay on the student's account and carry forward.",
+   "fieldname": "outstanding_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Outstanding Amount",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "default": "Pending",
+   "fieldname": "row_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Row Status",
+   "no_copy": 1,
+   "options": "Pending\nDone\nFailed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "from_enrollment",
+   "fieldtype": "Link",
+   "label": "From Enrollment",
+   "options": "Course Enrollment",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:[\"Leave\",\"Graduate\"].includes(doc.outcome)",
+   "fieldname": "reason_for_leaving",
+   "fieldtype": "Small Text",
+   "label": "Reason for Leaving"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "new_enrollment",
+   "fieldtype": "Link",
+   "label": "New Enrollment",
+   "no_copy": 1,
+   "options": "Course Enrollment",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "error",
+   "fieldtype": "Small Text",
+   "label": "Error",
+   "no_copy": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-02 19:16:12.800067",
+ "modified_by": "Administrator",
+ "module": "Education",
+ "name": "Student Promotion Student",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

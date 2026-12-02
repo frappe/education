@@ -24,3 +24,6 @@ education.patches.v17_0.sales_invoice_hostel_allocation_field
 education.patches.v17_0.create_default_floors
 education.patches.v17_0.set_faculty_title_from_salutation
 education.patches.v17_0.move_instructors_to_faculty
+education.patches.v17_0.setup_admissions
+education.patches.v17_0.set_admission_register_type
+education.patches.v17_0.set_applicant_user

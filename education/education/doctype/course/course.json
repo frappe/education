@@ -9,6 +9,8 @@
  "field_order": [
   "course_name",
   "program",
+  "next_course",
+  "is_final_level",
   "course_abbreviation",
   "evaluation_type",
   "fee_term",
@@ -239,6 +241,20 @@
    "label": "Grade Templates",
    "options": "Course Grade Template",
    "reqd": 1
+  },
+  {
+   "description": "The course students are promoted to at the end of the year.",
+   "fieldname": "next_course",
+   "fieldtype": "Link",
+   "label": "Next Course",
+   "options": "Course"
+  },
+  {
+   "default": "0",
+   "description": "Students who finish this course graduate.",
+   "fieldname": "is_final_level",
+   "fieldtype": "Check",
+   "label": "Is Final Level"
   }
  ],
  "image_field": "hero_image",
@@ -254,7 +270,7 @@
    "link_fieldname": "course"
   }
  ],
- "modified": "2026-10-30 13:28:05.016103",
+ "modified": "2026-12-02 19:16:12.800067",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Course",

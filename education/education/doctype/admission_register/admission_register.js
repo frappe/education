@@ -15,6 +15,9 @@ frappe.ui.form.on('Admission Register', {
         }
       })
     }
+    frm.set_query('admission_template', function () {
+      return { filters: { disabled: 0 } }
+    })
     frm.trigger('set_course_filters')
     frm.trigger('setup_stage_actions')
     frm.trigger('set_academic_term_filter')
@@ -91,10 +94,36 @@ frappe.ui.form.on('Admission Register', {
       frm.call(method).then(() => frm.reload_doc())
     }
 
-    if (frm.doc.status === 'Submitted') {
+    const is_continuing = frm.doc.register_type === 'Continuing'
+
+    if (frm.doc.status === 'Submitted' && is_continuing) {
+      // continuing registers are filled by Student Promotion, never from the website
+      frm
+        .add_custom_button(__('Open for Enrollment'), () =>
+          call_and_reload('start_admission')
+        )
+        .addClass('btn-primary')
+    } else if (frm.doc.status === 'Submitted') {
       frm
         .add_custom_button(__('Publish'), () => call_and_reload('publish'))
         .addClass('btn-primary')
+    }
+
+    if (
+      !is_continuing &&
+      ['Admission Open', 'Closed'].includes(frm.doc.status)
+    ) {
+      frm.add_custom_button(__('Next on Waitlist'), () => {
+        frm.call('offer_next_waitlisted').then((r) => {
+          if (r.message) {
+            frappe.set_route('Form', 'Student Applicant', r.message)
+          } else {
+            frappe.msgprint(
+              __('No applicants are waitlisted for this register.')
+            )
+          }
+        })
+      })
     }
 
     if (frm.doc.status === 'Published') {

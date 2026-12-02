@@ -8,6 +8,7 @@
  "engine": "InnoDB",
  "field_order": [
   "admission_register",
+  "admission_template",
   "first_name",
   "middle_name",
   "last_name",
@@ -21,6 +22,8 @@
   "naming_series",
   "application_date",
   "application_status",
+  "eligibility_status",
+  "eligibility_notes",
   "admission_based_on",
   "registration_fee_item",
   "registration_fee_amount",
@@ -32,6 +35,8 @@
   "column_break_lvby",
   "academic_year",
   "academic_term",
+  "applicant_user",
+  "status_reason",
   "paid",
   "section_break_23",
   "title",
@@ -44,6 +49,11 @@
   "column_break_12",
   "student_mobile_number",
   "nationality",
+  "previous_education_section",
+  "previous_school",
+  "previous_qualification",
+  "column_break_previous",
+  "previous_score",
   "relations_tab",
   "section_break_20",
   "guardians",
@@ -57,7 +67,14 @@
   "column_break_23",
   "state",
   "pincode",
-  "country"
+  "country",
+  "documents_tab",
+  "documents",
+  "offer_tab",
+  "offered_on",
+  "offer_expiry_date",
+  "column_break_offer",
+  "deposit_invoice"
  ],
  "fields": [
   {
@@ -98,7 +115,6 @@
    "set_only_once": 1
   },
   {
-   "allow_on_submit": 1,
    "default": "Applied",
    "fieldname": "application_status",
    "fieldtype": "Select",
@@ -107,7 +123,7 @@
    "in_standard_filter": 1,
    "label": "Application Status",
    "no_copy": 1,
-   "options": "Applied\nApproved\nRejected\nAdmitted",
+   "options": "Draft\nApplied\nUnder Review\nInterview\nWaitlisted\nOffered\nApproved\nAdmitted\nRejected\nDeclined\nWithdrawn",
    "read_only": 1
   },
   {
@@ -285,7 +301,8 @@
    "in_standard_filter": 1,
    "label": "Admission Register",
    "options": "Admission Register",
-   "reqd": 1
+   "reqd": 1,
+   "search_index": 1
   },
   {
    "fetch_from": "admission_register.admission_based_on",
@@ -376,11 +393,119 @@
    "fieldtype": "Link",
    "label": "Student Batch",
    "options": "Student Batch Name"
+  },
+  {
+   "fetch_from": "admission_register.admission_template",
+   "fieldname": "admission_template",
+   "fieldtype": "Link",
+   "label": "Admission Template",
+   "options": "Admission Template",
+   "read_only": 1
+  },
+  {
+   "fieldname": "eligibility_status",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Eligibility",
+   "no_copy": 1,
+   "options": "\nEligible\nNeeds Review\nNot Eligible",
+   "read_only": 1
+  },
+  {
+   "fieldname": "eligibility_notes",
+   "fieldtype": "Small Text",
+   "label": "Eligibility Notes",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "description": "The website account the student applied with.",
+   "fieldname": "applicant_user",
+   "fieldtype": "Link",
+   "label": "Applicant User",
+   "no_copy": 1,
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "status_reason",
+   "fieldtype": "Small Text",
+   "label": "Status Reason",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "previous_education_section",
+   "fieldtype": "Section Break",
+   "label": "Previous Education"
+  },
+  {
+   "fieldname": "previous_school",
+   "fieldtype": "Data",
+   "label": "Previous School"
+  },
+  {
+   "fieldname": "previous_qualification",
+   "fieldtype": "Data",
+   "label": "Previous Qualification"
+  },
+  {
+   "fieldname": "column_break_previous",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Overall score in the last qualification, as a percentage.",
+   "fieldname": "previous_score",
+   "fieldtype": "Float",
+   "label": "Previous Score (%)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "documents_tab",
+   "fieldtype": "Tab Break",
+   "label": "Documents"
+  },
+  {
+   "fieldname": "documents",
+   "fieldtype": "Table",
+   "label": "Documents",
+   "options": "Student Applicant Document"
+  },
+  {
+   "fieldname": "offer_tab",
+   "fieldtype": "Tab Break",
+   "label": "Offer"
+  },
+  {
+   "fieldname": "offered_on",
+   "fieldtype": "Date",
+   "label": "Offered On",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "offer_expiry_date",
+   "fieldtype": "Date",
+   "label": "Offer Expiry Date",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_offer",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "deposit_invoice",
+   "fieldtype": "Link",
+   "label": "Deposit Invoice",
+   "no_copy": 1,
+   "options": "Sales Invoice",
+   "read_only": 1
   }
  ],
  "image_field": "image",
  "links": [],
- "modified": "2026-09-29 20:19:12.337753",
+ "modified": "2026-12-02 19:16:12.800067",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Student Applicant",
@@ -399,6 +524,26 @@
    "role": "Academics User",
    "share": 1,
    "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "import": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Education Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "if_owner": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Admissions Applicant",
+   "write": 1
   }
  ],
  "row_format": "Dynamic",
@@ -406,5 +551,6 @@
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "title_field": "title"
+ "title_field": "title",
+ "track_changes": 1
 }

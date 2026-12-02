@@ -80,9 +80,53 @@
 					<td>{{ frappe.format_value(doc.course_fee_amount, {"fieldtype": "Currency"}) }}</td>
 				</tr>
 				{% endif %}
+				{% if doc.deposit_amount %}
+				<tr>
+					<th>{{ _("Deposit on Acceptance") }}</th>
+					<td>{{ frappe.format_value(doc.deposit_amount, {"fieldtype": "Currency"}) }}</td>
+				</tr>
+				{% endif %}
 			</tbody>
 		</table>
 	</div>
+
+	{% if admission_template %}
+		{% if admission_template.instructions %}
+			<br>
+			<h3 class="bold">{{ _("How to Apply") }}</h3>
+			<div>{{ admission_template.instructions }}</div>
+		{% endif %}
+
+		{% if admission_template.eligibility_rules %}
+			<br>
+			<h3 class="bold">{{ _("Who Can Apply") }}</h3>
+			<ul>
+				{% for rule in admission_template.eligibility_rules %}
+					<li>{{ rule }}</li>
+				{% endfor %}
+			</ul>
+		{% endif %}
+
+		{% if admission_template.required_documents %}
+			<br>
+			<h3 class="bold">{{ _("Documents to Upload") }}</h3>
+			<div class="table-responsive">
+				<table class="table table-bordered">
+					<tbody>
+						{% for row in admission_template.required_documents %}
+							<tr>
+								<td>
+									{{ row.document_type }}
+									{% if not row.mandatory %}<span class="text-muted">({{ _("optional") }})</span>{% endif %}
+								</td>
+								<td class="text-muted">{{ row.instructions or "" }}</td>
+							</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+		{% endif %}
+	{% endif %}
 
 	{% if doc.admission_based_on == "Program" and doc.courses %}
 		<br>

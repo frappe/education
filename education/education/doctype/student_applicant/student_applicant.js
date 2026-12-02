@@ -96,36 +96,81 @@ frappe.ui.form.on('Student Applicant', {
   setup_actions: function (frm) {
     if (frm.is_new()) return
 
-    if (['Admitted', 'Approved'].includes(frm.doc.application_status)) {
+    const status = frm.doc.application_status
+    const settings = frm.doc.__onload || {}
+    const uses_offers = settings.requires_offer_acceptance
+    const act = (label, method, args, group) =>
+      frm.add_custom_button(
+        label,
+        () => frm.call(method, args || {}).then(() => frm.reload_doc()),
+        group
+      )
+
+    if (['Admitted', 'Approved', 'Withdrawn', 'Declined'].includes(status)) {
       frm.disable_form()
     }
 
-    const status = frm.doc.application_status
-
-    if (status === 'Applied' || status === 'Rejected') {
-      frm.add_custom_button(
-        __('Approve'),
-        function () {
-          frm.call('approve').then(() => frm.reload_doc())
-        },
-        'Actions'
-      )
-    }
+    const in_review = ['Applied', 'Under Review', 'Interview', 'Waitlisted']
 
     if (status === 'Applied') {
+      act(__('Start Review'), 'start_review', null, __('Actions'))
+    }
+    if (in_review.includes(status)) {
+      frm.add_custom_button(
+        __('Schedule Interview'),
+        () =>
+          frappe.new_doc('Admission Interview', {
+            student_applicant: frm.doc.name,
+          }),
+        __('Actions')
+      )
+    }
+    if (in_review.includes(status) && status !== 'Waitlisted') {
+      act(__('Waitlist'), 'waitlist', null, __('Actions'))
+    }
+
+    const can_offer = in_review
+      .concat(['Rejected', 'Declined'])
+      .includes(status)
+    if (uses_offers && can_offer) {
+      frm
+        .add_custom_button(__('Make Offer'), () => frm.trigger('make_offer'))
+        .addClass('btn-primary')
+    }
+
+    const can_approve = uses_offers
+      ? status === 'Offered'
+      : in_review.concat(['Rejected']).includes(status)
+    if (can_approve) {
+      const label = uses_offers
+        ? __('Accept on Behalf of Applicant')
+        : __('Approve')
+      frm.add_custom_button(label, () => frm.trigger('approve'), __('Actions'))
+    }
+
+    if (in_review.concat(['Offered', 'Approved']).includes(status)) {
       frm.add_custom_button(
         __('Reject'),
-        function () {
-          frm.call('reject').then(() => frm.reload_doc())
+        () => {
+          frappe.prompt(
+            {
+              fieldtype: 'Small Text',
+              fieldname: 'reason',
+              label: __('Reason'),
+            },
+            (values) =>
+              frm
+                .call('reject', { reason: values.reason })
+                .then(() => frm.reload_doc()),
+            __('Reject Application'),
+            __('Reject')
+          )
         },
-        'Actions'
+        __('Actions')
       )
     }
 
-    if (
-      (status === 'Approved' && frm.doc.admission_based_on === 'Course') ||
-      (status === 'Approved' && frm.doc.admission_based_on === 'Program')
-    ) {
+    if (status === 'Approved') {
       frm
         .add_custom_button(__('Enroll'), function () {
           frm.call('enroll_in_course').then((r) => {
@@ -145,47 +190,134 @@ frappe.ui.form.on('Student Applicant', {
         .addClass('btn-primary')
     }
 
-    // if (status === 'Approved' && frm.doc.admission_based_on === 'Program') {
-    //   frm
-    //     .add_custom_button(__('Enroll in Program'), function () {
-    //       frm.call('enroll_in_program').then((r) => {
-    //         if (r.message) {
-    //           frappe.msgprint(
-    //             __(
-    //               'Program Enrollment {0} created and student enrolled in course.',
-    //               [
-    //                 `<a href="/app/program-enrollment/${r.message}">${r.message}</a>`,
-    //               ],
-    //             ),
-    //           )
-    //         }
-    //         frm.reload_doc()
-    //       })
-    //     })
-    //     .addClass('btn-primary')
-    // }
+    if (
+      ['Approved', 'Admitted'].includes(status) &&
+      settings.has_deposit &&
+      !frm.doc.deposit_invoice
+    ) {
+      act(
+        __('Create Deposit Invoice'),
+        'create_deposit_invoice',
+        null,
+        __('Actions')
+      )
+    }
 
-    // NOTE: SEPARATE ENROLLMENT FOR COURSE AND PROGRAM
+    frm.trigger('setup_document_actions')
+  },
 
-    // if (status === 'Approved' && frm.doc.admission_based_on === 'Program') {
-    //   frm
-    //     .add_custom_button(__('Enroll'), function () {
-    //       frm.call('enroll_in_program_and_course').then((r) => {
-    //         if (r.message) {
-    //           frappe.msgprint(
-    //             __(
-    //               'Program Enrollment {0} created and student enrolled in course.',
-    //               [
-    //                 `<a href="/app/-enrollment/${r.message}">${r.message}</a>`,
-    //               ],
-    //             ),
-    //           )
-    //         }
-    //         frm.reload_doc()
-    //       })
-    //     })
-    //     .addClass('btn-primary')
-    // }
+  make_offer: function (frm) {
+    const dialog = new frappe.ui.Dialog({
+      title: __('Make Offer'),
+      fields: [
+        {
+          fieldtype: 'Date',
+          fieldname: 'offer_expiry_date',
+          label: __('Offer Expiry Date'),
+          description: __(
+            'Leave empty to use the validity in the Admission Template.'
+          ),
+        },
+        {
+          fieldtype: 'Check',
+          fieldname: 'ignore_eligibility',
+          label: __('Offer even though the applicant is not eligible'),
+          hidden: frm.doc.eligibility_status !== 'Not Eligible',
+        },
+      ],
+      primary_action_label: __('Make Offer and Email Applicant'),
+      primary_action(values) {
+        dialog.hide()
+        frm.call('make_offer', values).then(() => frm.reload_doc())
+      },
+    })
+    dialog.show()
+  },
+
+  approve: function (frm) {
+    const call = (ignore_eligibility) =>
+      frm.call('approve', { ignore_eligibility }).then(() => frm.reload_doc())
+
+    if (frm.doc.eligibility_status === 'Not Eligible') {
+      frappe.confirm(
+        __(
+          'The applicant does not meet the admission requirements. Approve anyway?'
+        ),
+        () => call(1)
+      )
+    } else {
+      call(0)
+    }
+  },
+
+  setup_document_actions: function (frm) {
+    const to_check = (frm.doc.documents || []).filter(
+      (row) => row.file && row.status === 'Submitted'
+    )
+    if (!to_check.length) return
+
+    frm.dashboard.add_comment(
+      __('{0} uploaded document(s) are waiting to be verified.', [
+        to_check.length,
+      ]),
+      'blue',
+      true
+    )
+    frm.add_custom_button(
+      __('Verify Documents'),
+      () => frm.trigger('verify_documents'),
+      __('Actions')
+    )
+  },
+
+  verify_documents: function (frm) {
+    const rows = (frm.doc.documents || []).filter(
+      (row) => row.file && row.status !== 'Verified'
+    )
+    if (!rows.length) return
+
+    const row = rows[0]
+    const dialog = new frappe.ui.Dialog({
+      title: __('Verify {0}', [row.document_type]),
+      fields: [
+        {
+          fieldtype: 'HTML',
+          fieldname: 'file',
+          options: `<p><a href="${encodeURI(
+            row.file
+          )}" target="_blank" rel="noopener">${__(
+            'Open the uploaded file'
+          )}</a></p>`,
+        },
+        {
+          fieldtype: 'Small Text',
+          fieldname: 'remarks',
+          label: __('Remarks'),
+          description: __(
+            'Required when rejecting: tell the applicant what to upload instead.'
+          ),
+        },
+      ],
+      primary_action_label: __('Verified'),
+      primary_action(values) {
+        dialog.hide()
+        verify('Verified', values.remarks)
+      },
+      secondary_action_label: __('Reject'),
+      secondary_action() {
+        const values = dialog.get_values(true)
+        dialog.hide()
+        verify('Rejected', values.remarks)
+      },
+    })
+
+    const verify = (status, remarks) =>
+      frm
+        .call('verify_document', { row_name: row.name, status, remarks })
+        .then(() => frm.reload_doc())
+        .then(() => frm.trigger('verify_documents'))
+
+    dialog.show()
   },
 
   admission_register: function (frm) {

@@ -5,6 +5,8 @@ from frappe.permissions import add_permission, update_permission_property
 
 from education.education.doctype.floor.floor import create_default_floors
 
+ADMISSIONS_KANBAN_BOARD = "Admissions Pipeline"
+
 
 def after_install():
 	setup_fixtures()
@@ -15,6 +17,27 @@ def after_install():
 	create_custom_fields(get_custom_fields())
 	create_permissions(get_permissions())
 	create_default_floors()
+	setup_admissions()
+
+
+def setup_admissions():
+	create_admissions_applicant_role()
+	create_admissions_kanban_board()
+
+
+def create_admissions_applicant_role():
+	"""Website users who apply for admission get this role, to see their own applications."""
+	if not frappe.db.exists("Role", "Admissions Applicant"):
+		frappe.get_doc({"doctype": "Role", "role_name": "Admissions Applicant", "desk_access": 0}).insert(
+			ignore_permissions=True
+		)
+
+
+def create_admissions_kanban_board():
+	from frappe.desk.doctype.kanban_board.kanban_board import quick_kanban_board
+
+	if not frappe.db.exists("Kanban Board", ADMISSIONS_KANBAN_BOARD):
+		quick_kanban_board("Student Applicant", ADMISSIONS_KANBAN_BOARD, "application_status")
 
 
 def setup_fixtures():
