@@ -5,7 +5,7 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils.csvutils import getlink
+from frappe.utils import get_link_to_form
 
 
 class Guardian(Document):
@@ -45,7 +45,11 @@ def invite_guardian(guardian: str):
 	else:
 		guardian_as_user = frappe.get_value("User", dict(email=guardian_doc.email_address))
 		if guardian_as_user:
-			frappe.msgprint(_("User {0} already exists").format(getlink("User", guardian_as_user)))
+			frappe.msgprint(
+				_("User {0} already exists").format(
+					get_link_to_form("User", guardian_as_user, label=guardian_doc.email_address)
+				)
+			)
 			return guardian_as_user
 		else:
 			user = frappe.get_doc(
@@ -57,5 +61,7 @@ def invite_guardian(guardian: str):
 					"send_welcome_email": 1,
 				}
 			).insert(ignore_permissions=True)
-			frappe.msgprint(_("User {0} created").format(getlink("User", user.name)))
+			frappe.msgprint(
+				_("User {0} created").format(get_link_to_form("User", user.name, label=user.email))
+			)
 			return user.name
