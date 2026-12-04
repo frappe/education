@@ -5,9 +5,10 @@
         <template #default="{ open }">
           <Button :label="selectedProgram">
             <template #suffix>
-              <FeatherIcon
-                :name="open ? 'chevron-up' : 'chevron-down'"
-                class="h-4 text-gray-600"
+              <span
+                :class="open ? 'lucide-chevron-up' : 'lucide-chevron-down'"
+                class="size-4 text-gray-600"
+                aria-hidden="true"
               />
             </template>
           </Button>
@@ -31,13 +32,8 @@
   </div>
 </template>
 <script setup>
-import {
-  Dropdown,
-  FeatherIcon,
-  ListView,
-  createResource,
-  createListResource,
-} from 'frappe-ui'
+import { Dropdown, createResource, createListResource } from 'frappe-ui'
+import { ListView } from 'frappe-ui/experimental'
 import { ref } from 'vue'
 import { studentStore } from '@/stores/student'
 import { groupBy } from '@/utils'

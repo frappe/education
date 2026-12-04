@@ -1,10 +1,9 @@
 <template>
-  <Popover placement="right" v-if="!event.status">
-    <template #target="{ togglePopover }">
+  <Popover side="right" v-if="!event.status">
+    <template #trigger>
       <div
-        class="w-full p-2 rounded-lg"
+        class="w-full p-2 rounded-6"
         :class="colorMap[event?.color]?.background_color || 'bg-green-100'"
-        @click="togglePopover"
       >
         <div
           class="flex gap-3 relative px-2 items-start"
@@ -15,14 +14,17 @@
             ]
           "
         >
-          <FeatherIcon name="circle" class="h-4 text-black" />
+          <span
+            class="lucide-circle size-4 shrink-0 text-black"
+            aria-hidden="true"
+          />
 
           <div class="flex flex-col whitespace-nowrap w-fit overflow-hidden">
-            <p class="font-medium text-sm text-gray-800 text-ellipsis">
+            <p class=" text-sm-medium text-gray-800 text-ellipsis">
               {{ event.title }}
             </p>
             <p
-              class="font-normal text-xs text-gray-800 text-ellipsis"
+              class=" text-xs text-gray-800 text-ellipsis"
               v-if="event.from_time"
             >
               {{ event.from_time }} - {{ event.to_time }}
@@ -31,36 +33,36 @@
         </div>
       </div>
     </template>
-    <template #body-main>
+    <template #default>
       <!-- <div class="p-2">Popover content {{ event.color }}</div> -->
 
       <!-- container div -->
       <div class="flex flex-col gap-5 pt-5 px-6 pb-6">
         <!-- heading  -->
-        <div class="font-semibold text-xl">{{ event.title }}</div>
+        <div class=" text-2xl-semibold">{{ event.title }}</div>
 
         <!-- event info container -->
         <div class="flex flex-col gap-4">
           <div class="flex gap-2 items-center">
-            <FeatherIcon name="calendar" class="h-4 w-4" />
-            <span class="text-sm font-normal"> {{ parseDate() }} </span>
+            <span class="lucide-calendar size-4 shrink-0" aria-hidden="true" />
+            <span class="text-sm"> {{ parseDate() }} </span>
           </div>
           <div class="flex gap-2 items-center" v-if="event.with">
-            <FeatherIcon name="user" class="h-4 w-4" />
-            <span class="text-sm font-normal"> {{ event.with }} </span>
+            <span class="lucide-user size-4 shrink-0" aria-hidden="true" />
+            <span class="text-sm"> {{ event.with }} </span>
           </div>
           <div
             class="flex gap-2 items-center"
             v-if="event.from_time && event.to_time"
           >
-            <FeatherIcon name="clock" class="h-4 w-4" />
-            <span class="text-sm font-normal">
+            <span class="lucide-clock size-4 shrink-0" aria-hidden="true" />
+            <span class="text-sm">
               {{ event.from_time }} - {{ event.to_time }}
             </span>
           </div>
           <div class="flex gap-2 items-center" v-if="event.room">
-            <FeatherIcon name="circle" class="h-4 w-4" />
-            <span class="text-sm font-normal">
+            <span class="lucide-circle size-4 shrink-0" aria-hidden="true" />
+            <span class="text-sm">
               Room No: &nbsp {{ event.room }}
             </span>
           </div>
@@ -70,19 +72,21 @@
   </Popover>
   <div
     v-else
-    class="w-full p-2 rounded-md"
+    class="w-full p-2 rounded-5"
     :class="event.background_color || 'bg-green-100'"
-    @click="togglePopover"
   >
     <div class="flex gap-3 relative px-2 items-start">
-      <FeatherIcon name="circle" class="h-4 text-black" />
+      <span
+        class="lucide-circle size-4 shrink-0 text-black"
+        aria-hidden="true"
+      />
 
       <div class="flex flex-col whitespace-nowrap w-fit overflow-hidden">
-        <p class="font-medium text-sm text-gray-800 text-ellipsis">
+        <p class=" text-sm-medium text-gray-800 text-ellipsis">
           {{ event.title }}
         </p>
         <p
-          class="font-normal text-xs text-gray-800 text-ellipsis"
+          class=" text-xs text-gray-800 text-ellipsis"
           v-if="event.from_time"
         >
           {{ event.from_time }} - {{ event.to_time }}
@@ -93,7 +97,7 @@
 </template>
 
 <script setup>
-import { FeatherIcon, Popover } from 'frappe-ui'
+import { Popover } from 'frappe-ui'
 
 const props = defineProps({
   event: {

@@ -36,7 +36,7 @@
             v-if="column.key === 'cta' && row.status === 'Paid'"
             @click="openInvoicePDF(row)"
             class="hover:bg-gray-900 hover:text-white"
-            icon-left="download"
+            icon-left="lucide-download"
             label="Download Invoice"
           />
 
@@ -44,7 +44,7 @@
             v-if="column.key === 'cta' && row.status !== 'Paid'"
             @click="openModal(row)"
             class="hover:bg-gray-900 hover:text-white flex flex-column items-center justify-center"
-            icon-left="credit-card"
+            icon-left="lucide-credit-card"
             label="Pay Now"
           />
         </ListRowItem>
@@ -66,19 +66,17 @@
 
 <script setup>
 import { reactive, ref } from 'vue'
+import { Badge, createResource, toast } from 'frappe-ui'
 import {
   ListView,
   ListHeader,
   ListHeaderItem,
   ListRow,
   ListRowItem,
-  Badge,
-  createResource,
-} from 'frappe-ui'
+} from 'frappe-ui/experimental'
 import FeesPaymentDialog from '@/components/FeesPaymentDialog.vue'
 import { studentStore } from '@/stores/student'
 import MissingData from '@/components/MissingData.vue'
-import { createToast } from '@/utils'
 
 const { getStudentInfo } = studentStore()
 let studentInfo = getStudentInfo().value
@@ -162,11 +160,7 @@ const openModal = (row) => {
 
 const success = () => {
   feesResource.reload()
-  createToast({
-    title: 'Payment successful',
-    icon: 'check',
-    iconClasses: 'text-green-600',
-  })
+  toast.success('Payment successful')
 }
 
 const badgeColor = (status) => {
@@ -174,7 +168,7 @@ const badgeColor = (status) => {
     Paid: 'green',
     Unpaid: 'red',
     Overdue: 'red',
-    'Partly Paid': 'orange',
+    'Partly Paid': 'amber',
   }
   return badgeColorMap[status]
 }

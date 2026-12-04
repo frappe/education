@@ -8,7 +8,7 @@
     <!-- Increment and Decrement Button, View change button default is months or can be set via props! -->
 
     <div class="flex justify-between mb-2">
-      <span class="text-xl font-medium">
+      <span class="text-2xl-medium">
         {{ getMonth() + ', ' + currentYear }}</span
       >
       <div class="flex gap-x-1">
@@ -17,13 +17,13 @@
           @click="decrementMonth"
           variant="ghost"
           class="h-4 w-4"
-          icon="chevron-left"
+          icon="lucide-chevron-left"
         />
         <Button
           @click="incrementMonth"
           variant="ghost"
           class="h-4 w-4"
-          icon="chevron-right"
+          icon="lucide-chevron-right"
         />
       </div>
     </div>
@@ -33,7 +33,7 @@
       <div class="grid grid-cols-7 w-full pb-2">
         <span
           v-for="day in daysList"
-          class="text-center text-gray-600 font-normal text-sm"
+          class="text-center text-gray-600 text-sm"
           >{{ day }}</span
         >
       </div>
@@ -91,7 +91,7 @@
 import { getCalendarDates } from '../utils'
 import { computed, ref } from 'vue'
 import CalendarEvent from './CalendarEvent.vue'
-import { FeatherIcon, Button } from 'frappe-ui'
+import { Button } from 'frappe-ui'
 import { groupBy } from '@/utils'
 
 const props = defineProps({

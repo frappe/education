@@ -1,10 +1,9 @@
-module.exports = {
-  presets: [require('frappe-ui/src/utils/tailwind.config')],
-  content: [
-    './index.html',
-    './src/**/*.{vue,js,ts,jsx,tsx}',
-    './node_modules/frappe-ui/src/components/**/*.{vue,js,ts,jsx,tsx}',
-  ],
+import frappeUIPreset, { content } from 'frappe-ui/tailwind'
+
+export default {
+  presets: [frappeUIPreset],
+  // Tailwind v3 ignores a preset's own `content`, so spread it in.
+  content: [...content, './index.html', './src/**/*.{vue,js,ts,jsx,tsx}'],
   theme: {
     extend: {},
   },
