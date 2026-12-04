@@ -26,10 +26,7 @@
               class="flex-1 flex flex-col gap-4"
             >
               <div v-for="field in section.fields" :key="field.label">
-                <div
-                  class="flex items-center"
-                  v-if="field.label !== 'Address'"
-                >
+                <div class="flex items-center" v-if="field.label !== 'Address'">
                   <p class="w-1/2 text-sm text-gray-600">
                     {{ field.label }}:&nbsp;
                   </p>

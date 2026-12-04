@@ -1,7 +1,7 @@
 <template>
   <div class="py-4 flex flex-col">
     <div class="px-5 flex items-center gap-2">
-      <h2 class=" text-3xl-semibold">{{ programName }}</h2>
+      <h2 class="text-3xl-semibold">{{ programName }}</h2>
       <Dropdown :options="allStudentGroups">
         <template #default="{ open }">
           <Button :label="selectedGroup">

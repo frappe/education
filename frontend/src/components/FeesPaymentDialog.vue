@@ -15,9 +15,7 @@
             >
               <div class="mb-2 text-sm text-gray-600">{{ field.label }}</div>
               <FormControl
-                v-if="
-                  field.name === 'mobile_number' || field.name === 'email'
-                "
+                v-if="field.name === 'mobile_number' || field.name === 'email'"
                 :type="field.type"
                 v-model="billingDetails[field.name]"
                 :placeholder="field.placeholder"

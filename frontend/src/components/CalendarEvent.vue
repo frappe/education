@@ -20,11 +20,11 @@
           />
 
           <div class="flex flex-col whitespace-nowrap w-fit overflow-hidden">
-            <p class=" text-sm-medium text-gray-800 text-ellipsis">
+            <p class="text-sm-medium text-gray-800 text-ellipsis">
               {{ event.title }}
             </p>
             <p
-              class=" text-xs text-gray-800 text-ellipsis"
+              class="text-xs text-gray-800 text-ellipsis"
               v-if="event.from_time"
             >
               {{ event.from_time }} - {{ event.to_time }}
@@ -39,7 +39,7 @@
       <!-- container div -->
       <div class="flex flex-col gap-5 pt-5 px-6 pb-6">
         <!-- heading  -->
-        <div class=" text-2xl-semibold">{{ event.title }}</div>
+        <div class="text-2xl-semibold">{{ event.title }}</div>
 
         <!-- event info container -->
         <div class="flex flex-col gap-4">
@@ -62,9 +62,7 @@
           </div>
           <div class="flex gap-2 items-center" v-if="event.room">
             <span class="lucide-circle size-4 shrink-0" aria-hidden="true" />
-            <span class="text-sm">
-              Room No: &nbsp {{ event.room }}
-            </span>
+            <span class="text-sm"> Room No: &nbsp {{ event.room }} </span>
           </div>
         </div>
       </div>
@@ -82,13 +80,10 @@
       />
 
       <div class="flex flex-col whitespace-nowrap w-fit overflow-hidden">
-        <p class=" text-sm-medium text-gray-800 text-ellipsis">
+        <p class="text-sm-medium text-gray-800 text-ellipsis">
           {{ event.title }}
         </p>
-        <p
-          class=" text-xs text-gray-800 text-ellipsis"
-          v-if="event.from_time"
-        >
+        <p class="text-xs text-gray-800 text-ellipsis" v-if="event.from_time">
           {{ event.from_time }} - {{ event.to_time }}
         </p>
       </div>
