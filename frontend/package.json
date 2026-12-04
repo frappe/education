@@ -13,20 +13,18 @@
     "copy-html-entry": "cp ../education/public/frontend/index.html ../education/www/student-portal.html"
   },
   "dependencies": {
+    "@vitejs/plugin-vue": "^5.2.0",
     "@vueuse/core": "^14.1.0",
+    "autoprefixer": "^10.4.20",
     "dayjs": "^1.11.13",
     "frappe-ui": "^1.0.0",
     "lucide-vue-next": "^0.259.0",
     "pinia": "^2.1.7",
+    "postcss": "^8.4.49",
     "qalendar": "^3.6.1",
+    "tailwindcss": "^3.4.17",
+    "vite": "^5.4.0",
     "vue": "^3.5.13",
     "vue-router": "^4.4.0"
-  },
-  "devDependencies": {
-    "@vitejs/plugin-vue": "^5.2.0",
-    "autoprefixer": "^10.4.20",
-    "postcss": "^8.4.49",
-    "tailwindcss": "^3.4.17",
-    "vite": "^5.4.0"
   }
 }
