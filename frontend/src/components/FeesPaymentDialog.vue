@@ -1,63 +1,56 @@
 <template>
   <div>
     <Dialog
-      :options="{
-        title: 'Pay Fees',
-        actions: [{ label: 'Save', variant: 'solid' }],
-      }"
-      :modelValue="modelValue"
-      @update:modelValue="emits('update:modelValue', $event)"
+      title="Pay Fees"
+      :open="modelValue"
+      @update:open="emits('update:modelValue', $event)"
     >
-      <template #body-content>
-        <div class="flex flex-col gap-4">
-          <div v-for="section in allFields" :key="section.section">
-            <div class="grid grid-cols-2 gap-4">
-              <div
-                v-for="field in section.fields"
-                :key="field.name"
-                :class="field.hidden && 'hidden'"
-              >
-                <div class="mb-2 text-sm text-gray-600">{{ field.label }}</div>
-                <FormControl
-                  v-if="
-                    field.name === 'mobile_number' || field.name === 'email'
-                  "
-                  :type="field.type"
-                  v-model="billingDetails[field.name]"
-                  :placeholder="field.placeholder"
-                  :disabled="field.readonly"
-                  @change="validateFields()"
-                />
-                <FormControl
-                  v-else
-                  :type="field.type"
-                  v-model="billingDetails[field.name]"
-                  :placeholder="field.placeholder"
-                  :disabled="field.readonly"
-                  @change="validateFields()"
-                />
-                <ErrorMessage
-                  v-if="field.name === 'mobile_number' && !isMobilePresent"
-                  message="Mobile number is required"
-                  class="pt-2"
-                />
-                <ErrorMessage
-                  v-if="field.name === 'email' && !isEmailPresent"
-                  message="Email is Required"
-                  class="pt-2"
-                />
-              </div>
+      <div class="flex flex-col gap-4">
+        <div v-for="section in allFields" :key="section.section">
+          <div class="grid grid-cols-2 gap-4">
+            <div
+              v-for="field in section.fields"
+              :key="field.name"
+              :class="field.hidden && 'hidden'"
+            >
+              <div class="mb-2 text-sm text-gray-600">{{ field.label }}</div>
+              <FormControl
+                v-if="field.name === 'mobile_number' || field.name === 'email'"
+                :type="field.type"
+                v-model="billingDetails[field.name]"
+                :placeholder="field.placeholder"
+                :disabled="field.readonly"
+                @change="validateFields()"
+              />
+              <FormControl
+                v-else
+                :type="field.type"
+                v-model="billingDetails[field.name]"
+                :placeholder="field.placeholder"
+                :disabled="field.readonly"
+                @change="validateFields()"
+              />
+              <ErrorMessage
+                v-if="field.name === 'mobile_number' && !isMobilePresent"
+                message="Mobile number is required"
+                class="pt-2"
+              />
+              <ErrorMessage
+                v-if="field.name === 'email' && !isEmailPresent"
+                message="Email is Required"
+                class="pt-2"
+              />
             </div>
           </div>
         </div>
-      </template>
+      </div>
       <template #actions="{ close }">
         <div class="flex flex-row-reverse gap-2">
           <Button
             class="w-48 h-7"
             variant="solid"
             @click="openPaymentGateway(close)"
-            icon-left="external-link"
+            icon-left="lucide-external-link"
             :loading="paymentOptions.loading"
             label="Proceed to Payment"
           />
@@ -68,8 +61,13 @@
 </template>
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
-import { FormControl, Dialog, createResource, ErrorMessage } from 'frappe-ui'
-import { createToast } from '../utils'
+import {
+  FormControl,
+  Dialog,
+  createResource,
+  ErrorMessage,
+  toast,
+} from 'frappe-ui'
 
 const props = defineProps({
   modelValue: {
@@ -196,11 +194,7 @@ function handleFailure(response) {
 
 function showError(err) {
   console.log(err)
-  createToast({
-    message: 'Something went wrong',
-    icon: 'x',
-    iconClasses: 'text-red-600',
-  })
+  toast.error('Something went wrong')
 }
 
 // const isMobilePresent = computed(() => billingDetails.mobile_number ? true : false)
@@ -230,36 +224,36 @@ const allFields = [
       {
         label: 'Student',
         name: 'student',
-        type: 'data',
+        type: 'text',
         readonly: true,
       },
       {
         label: 'Student',
         name: 'id',
-        type: 'data',
+        type: 'text',
         readonly: true,
       },
       {
         label: 'Amount',
         name: 'amount',
-        type: 'data',
+        type: 'text',
         readonly: true,
       },
       {
         label: 'Program',
         name: 'program',
-        type: 'data',
+        type: 'text',
         readonly: true,
       },
       {
         label: 'Mobile Number',
         name: 'mobile_number',
-        type: 'data',
+        type: 'text',
       },
       {
         label: 'Email',
         name: 'email',
-        type: 'data',
+        type: 'text',
       },
     ],
   },
@@ -269,32 +263,32 @@ const allFields = [
       {
         label: 'Address Line 1',
         name: 'address_line_1',
-        type: 'data',
+        type: 'text',
       },
       {
         label: 'Address Line 2',
         name: 'address_line_2',
-        type: 'data',
+        type: 'text',
       },
       {
         label: 'City',
         name: 'city',
-        type: 'data',
+        type: 'text',
       },
       {
         label: 'State',
         name: 'state',
-        type: 'data',
+        type: 'text',
       },
       {
         label: 'Country',
         name: 'country',
-        type: 'data',
+        type: 'text',
       },
       {
         label: 'Pincode',
         name: 'pincode',
-        type: 'data',
+        type: 'text',
       },
     ],
   },

@@ -1,11 +1,3 @@
-import { toast } from 'frappe-ui'
-export function createToast(options) {
-  toast({
-    position: 'bottom-right',
-    ...options,
-  })
-}
-
 export function getCalendarDates(month = 0, year = 0) {
   let daysInMonth = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
   let firstDay = new Date(year, month, 1)

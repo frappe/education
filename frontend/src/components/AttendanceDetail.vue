@@ -1,6 +1,6 @@
 <template>
   <div class="px-5 py-4">
-    <h2 class="pl-1 mb-4 font-semibold text-2xl">{{ courseId }}</h2>
+    <h2 class="pl-1 mb-4 text-3xl-semibold">{{ courseId }}</h2>
     <ListView
       class="h-[250px]"
       :columns="tableData.columns"
@@ -41,14 +41,14 @@
 
 <script setup>
 import { useRoute } from 'vue-router'
+import { Badge } from 'frappe-ui'
 import {
   ListView,
   ListHeader,
   ListHeaderItem,
   ListRow,
   ListRowItem,
-  Badge,
-} from 'frappe-ui'
+} from 'frappe-ui/experimental'
 import { reactive } from 'vue'
 const tableData = reactive({
   rows: [

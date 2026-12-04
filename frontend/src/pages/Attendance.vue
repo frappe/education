@@ -1,14 +1,15 @@
 <template>
   <div class="py-4 flex flex-col">
     <div class="px-5 flex items-center gap-2">
-      <h2 class="font-semibold text-2xl">{{ programName }}</h2>
+      <h2 class="text-3xl-semibold">{{ programName }}</h2>
       <Dropdown :options="allStudentGroups">
         <template #default="{ open }">
           <Button :label="selectedGroup">
             <template #suffix>
-              <FeatherIcon
-                :name="open ? 'chevron-up' : 'chevron-down'"
-                class="h-4 text-gray-600"
+              <span
+                :class="open ? 'lucide-chevron-up' : 'lucide-chevron-down'"
+                class="size-4 text-gray-600"
+                aria-hidden="true"
               />
             </template>
           </Button>
@@ -22,18 +23,9 @@
       />
       <Calendar v-else :events="[]" />
     </div>
-    <Dialog
-      v-model="isAttendancePage"
-      :options="{
-        size: '2xl',
-        title: 'Apply Leave',
-        actions: [{ label: 'Save', variant: 'solid' }],
-      }"
-    >
-      <template #body-content>
-        <NewLeave :newLeave="newLeave" />
-      </template>
-      <template #actions="{ close }">
+    <Dialog v-model:open="isAttendancePage" size="2xl" title="Apply Leave">
+      <NewLeave :newLeave="newLeave" />
+      <template #actions>
         <div class="flex flex-row-reverse gap-2">
           <Button
             :disabled="
@@ -56,11 +48,10 @@ import { onMounted, reactive, ref } from 'vue'
 import { leaveStore } from '@/stores/leave'
 import { studentStore } from '@/stores/student'
 
-import { Dialog, createResource, Dropdown, FeatherIcon } from 'frappe-ui'
+import { Dialog, createResource, Dropdown, toast } from 'frappe-ui'
 import { storeToRefs } from 'pinia'
 import NewLeave from '@/components/NewLeave.vue'
 import Calendar from '@/components/Calendar.vue'
-import { createToast } from '@/utils'
 
 const { getCurrentProgram, getStudentInfo, getStudentGroups } = studentStore()
 const programName = ref(getCurrentProgram().value?.program)
@@ -152,18 +143,10 @@ const applyLeave = createResource({
   onSuccess: () => {
     isAttendancePage.value = false
     attendanceResource.reload()
-    createToast({
-      title: 'Leave applied successfully',
-      icon: 'check',
-      iconClasses: 'text-green-600',
-    })
+    toast.success('Leave applied successfully')
   },
   onError: (err) => {
-    createToast({
-      title: err.messages[0] ?? 'Error Occured',
-      icon: 'x',
-      iconClasses: 'text-red-600',
-    })
+    toast.error(err.messages?.[0] ?? 'Error occurred')
   },
 })
 </script>

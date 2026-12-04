@@ -6,14 +6,7 @@ import App from './App.vue'
 import { createPinia } from 'pinia'
 // import '../polyfills'
 
-import {
-  Button,
-  Card,
-  Input,
-  setConfig,
-  frappeRequest,
-  resourcesPlugin,
-} from 'frappe-ui'
+import { Button, setConfig, frappeRequest } from 'frappe-ui'
 
 // create a pinia instance
 let pinia = createPinia()
@@ -24,11 +17,8 @@ setConfig('resourceFetcher', frappeRequest)
 
 app.use(pinia)
 app.use(router)
-app.use(resourcesPlugin)
 
 app.component('Button', Button)
-app.component('Card', Card)
-app.component('Input', Input)
 
 router.isReady().then(() => {
   app.mount('#app')

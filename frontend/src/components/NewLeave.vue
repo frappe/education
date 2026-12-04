@@ -8,19 +8,11 @@
           :class="field.hidden && 'hidden'"
         >
           <div class="mb-2 text-sm text-gray-600">{{ field.label }}</div>
-          <FormControl
-            v-if="field.type === 'select'"
-            type="select"
-            :options="field.options"
-            v-model="newLeave[field.name]"
-            :default="field.default"
-            @change="(e) => field.change(e.target.value)"
-          />
-          <div v-else-if="field.type === 'date'">
+          <div v-if="field.type === 'date'">
             <FormControl
               type="date"
               v-model="newLeave[field.name]"
-              @change="(e) => field.change(e.target.value)"
+              @update:modelValue="field.change"
             />
             <ErrorMessage
               v-if="isBeforeError && field.name === 'from_date'"
@@ -94,7 +86,7 @@ const allFields = [
       {
         label: 'Student',
         name: 'student',
-        type: 'data',
+        type: 'text',
         readonly: true,
       },
     ],
