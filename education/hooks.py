@@ -44,8 +44,6 @@ update_website_context = []
 website_generators = ["Student Admission", "Admission Register"]
 
 website_route_rules = [
-	{"from_route": "/admissions", "to_route": "Student Admission"},
-	{"from_route": "/admission-registers", "to_route": "Admission Register"},
 	{"from_route": "/student-portal/<path:app_path>", "to_route": "student-portal"},
 ]
 
@@ -53,21 +51,6 @@ treeviews = ["Assessment Group"]
 
 calendars = [
 	"Subject Schedule",
-]
-
-standard_portal_menu_items = [
-	{
-		"title": "Admission",
-		"route": "/admissions",
-		"reference_doctype": "Student Admission",
-		"role": "Student",
-	},
-	{
-		"title": "Open Admissions",
-		"route": "/admission-registers",
-		"reference_doctype": "Admission Register",
-		"role": "Student",
-	},
 ]
 
 default_roles = [

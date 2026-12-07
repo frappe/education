@@ -219,23 +219,6 @@ class AdmissionRegister(WebsiteGenerator):
 			}
 
 
-# Frappe looks for the below function on the module level
-def get_list_context(context=None):
-	context = context or frappe._dict()
-	context.update(
-		{
-			"show_sidebar": True,
-			"title": _("Admissions"),
-			"no_breadcrumbs": False,
-			"allow_guest": True,
-			"order_by": "start_date asc",
-			"filters": {"docstatus": 1, "end_date": [">=", today()]},
-			"row_template": "education/doctype/admission_register/templates/admission_register_row.html",
-		}
-	)
-	return context
-
-
 def process_admission_register_schedules():
 	"""Daily job: start published intakes whose start date has arrived, then close expired ones."""
 	start_due_admissions()
