@@ -45,6 +45,61 @@
    "collapsible": 1,
    "indent": 0,
    "keep_closed": 0,
+   "label": "Admission Register",
+   "link_to": "Admission Register",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Admission Template",
+   "link_to": "Admission Template",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Admission Document Type",
+   "link_to": "Admission Document Type",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Admission Interview",
+   "link_to": "Admission Interview",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Student Promotion",
+   "link_to": "Student Promotion",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
    "label": "Student Admission",
    "link_to": "Student Admission",
    "link_type": "DocType",
@@ -660,7 +715,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-10-30 13:29:23.914802",
+ "modified": "2026-12-07 15:13:07.230356",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Education",

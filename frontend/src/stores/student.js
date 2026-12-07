@@ -10,9 +10,8 @@ export const studentStore = defineStore('education-student', () => {
   const student = createResource({
     url: 'education.education.api.get_student_info',
     onSuccess(info) {
-      if (!info) {
-        window.location.href = '/app'
-      }
+      // no Student yet: the router sends the user to admissions
+      if (!info) return
       currentProgram.value = info.current_program
       // remove current_program from info
       delete info.current_program

@@ -22,9 +22,13 @@ from education.education.doctype.fee_plan.fee_plan import (
 	get_billing_error,
 	get_installments,
 )
+from education.education.doctype.student_applicant.pipeline import ADMITTED, APPROVED
 from education.education.doctype.student_batch_name.student_batch_name import (
 	validate_batch_capacity,
 )
+
+STATUS_RUNNING = "Running"
+STATUS_FINISHED = "Finished"
 
 BILLING_NOT_APPLICABLE = "Not Applicable"
 BILLING_PENDING = "Pending"
@@ -60,6 +64,7 @@ class CourseEnrollment(Document):
 		self.ignore_linked_doctypes = ["Subject Registration", "Fee Plan", "Fees"]
 		self.cancel_fee_plan()
 		self.cancel_open_subject_registrations()
+		self.reset_applicant_status()
 
 	def before_update_after_submit(self):
 		self.set_roll_number()
@@ -276,6 +281,14 @@ class CourseEnrollment(Document):
 			alert=True,
 		)
 
+	def reset_applicant_status(self):
+		"""The applicant is no longer admitted once its enrollment is cancelled."""
+		if not self.student_applicant:
+			return
+		applicant = frappe.get_doc("Student Applicant", self.student_applicant)
+		if applicant.application_status == ADMITTED:
+			applicant.set_status(APPROVED, _("Course Enrollment {0} was cancelled.").format(self.name))
+
 	def cancel_fee_plan(self):
 		if not self.fee_plan:
 			return
@@ -435,6 +448,8 @@ class CourseEnrollment(Document):
 				"course": self.course,
 				"name": ("!=", self.name),
 				"docstatus": 1,
+				# a finished year does not block repeating the course
+				"status": ("!=", STATUS_FINISHED),
 			},
 		)
 		if enrollment:

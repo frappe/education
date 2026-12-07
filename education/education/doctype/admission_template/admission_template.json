@@ -1,0 +1,175 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:template_name",
+ "creation": "2026-12-07 08:24:01.553828",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "template_name",
+  "company",
+  "column_break_1",
+  "disabled",
+  "pipeline_section",
+  "requires_interview",
+  "column_break_2",
+  "requires_offer_acceptance",
+  "offer_validity_days",
+  "instructions_section",
+  "instructions",
+  "questions_section",
+  "questions",
+  "documents_section",
+  "required_documents",
+  "eligibility_section",
+  "eligibility_rules"
+ ],
+ "fields": [
+  {
+   "fieldname": "template_name",
+   "fieldtype": "Data",
+   "label": "Template Name",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled",
+   "default": "0"
+  },
+  {
+   "fieldname": "pipeline_section",
+   "fieldtype": "Section Break",
+   "label": "Pipeline"
+  },
+  {
+   "fieldname": "requires_interview",
+   "fieldtype": "Check",
+   "label": "Requires Interview or Test",
+   "default": "0",
+   "description": "When on, an offer or approval needs a completed Admission Interview with the result Pass. When off, interviews are optional."
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "requires_offer_acceptance",
+   "fieldtype": "Check",
+   "label": "Requires Offer Acceptance",
+   "default": "1",
+   "description": "The applicant must accept the offer before the student is created."
+  },
+  {
+   "fieldname": "offer_validity_days",
+   "fieldtype": "Int",
+   "label": "Offer Validity (Days)",
+   "default": "14",
+   "non_negative": 1,
+   "depends_on": "requires_offer_acceptance"
+  },
+  {
+   "fieldname": "instructions_section",
+   "fieldtype": "Section Break",
+   "label": "Instructions"
+  },
+  {
+   "fieldname": "instructions",
+   "fieldtype": "Text Editor",
+   "label": "Instructions",
+   "description": "Shown to applicants at the start of the application."
+  },
+  {
+   "fieldname": "questions_section",
+   "fieldtype": "Section Break",
+   "label": "Questions"
+  },
+  {
+   "fieldname": "questions",
+   "fieldtype": "Table",
+   "label": "Questions",
+   "options": "Admission Template Question"
+  },
+  {
+   "fieldname": "documents_section",
+   "fieldtype": "Section Break",
+   "label": "Required Documents"
+  },
+  {
+   "fieldname": "required_documents",
+   "fieldtype": "Table",
+   "label": "Required Documents",
+   "options": "Admission Template Document"
+  },
+  {
+   "fieldname": "eligibility_section",
+   "fieldtype": "Section Break",
+   "label": "Eligibility Rules"
+  },
+  {
+   "fieldname": "eligibility_rules",
+   "fieldtype": "Table",
+   "label": "Eligibility Rules",
+   "options": "Admission Eligibility Rule"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-07 15:11:31.704343",
+ "modified_by": "Administrator",
+ "module": "Education",
+ "name": "Admission Template",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Education Manager"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "System Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "export": 1,
+   "role": "Academics User"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -53,6 +53,12 @@ treeviews = ["Assessment Group"]
 
 calendars = [
 	"Subject Schedule",
+	"Admission Interview",
+]
+
+# the old applicant web form was replaced by the portal application flow
+website_redirects = [
+	{"source": r"/student-applicant(/.*)?", "target": "/student-portal/apply"},
 ]
 
 standard_portal_menu_items = [
@@ -118,6 +124,9 @@ global_search_doctypes = {
 		{"doctype": "Discussion", "index": 35},
 		{"doctype": "Grade Template", "index": 36},
 		{"doctype": "Grade Book", "index": 37},
+		{"doctype": "Admission Register", "index": 38},
+		{"doctype": "Admission Interview", "index": 39},
+		{"doctype": "Student Promotion", "index": 40},
 	]
 }
 
@@ -182,13 +191,15 @@ after_install = "education.install.after_install"
 # -----------
 # Permissions evaluated in scripted ways
 
-# permission_query_conditions = {
-# 	"Event": "frappe.desk.doctype.event.event.get_permission_query_conditions",
-# }
-#
-# has_permission = {
-# 	"Event": "frappe.desk.doctype.event.event.has_permission",
-# }
+permission_query_conditions = {
+	"Student Applicant": "education.education.doctype.student_applicant.student_applicant.get_permission_query_conditions",
+	"Admission Interview": "education.education.doctype.admission_interview.admission_interview.get_permission_query_conditions",
+}
+
+has_permission = {
+	"Student Applicant": "education.education.doctype.student_applicant.student_applicant.has_permission",
+	"Admission Interview": "education.education.doctype.admission_interview.admission_interview.has_permission",
+}
 
 # DocType Class
 # ---------------
@@ -222,6 +233,7 @@ scheduler_events = {
 	"daily": [
 		"education.education.doctype.admission_register.admission_register.process_admission_register_schedules",
 		"education.education.doctype.hostel_allocation.hostel_allocation.process_hostel_allocations",
+		"education.education.doctype.student_applicant.pipeline.expire_lapsed_offers",
 	],
 }
 

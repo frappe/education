@@ -3,6 +3,7 @@ from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.desk.page.setup_wizard.setup_wizard import make_records
 from frappe.permissions import add_permission, update_permission_property
 
+from education.education.admissions_setup import setup_admissions
 from education.education.doctype.floor.floor import create_default_floors
 
 
@@ -15,6 +16,7 @@ def after_install():
 	create_custom_fields(get_custom_fields())
 	create_permissions(get_permissions())
 	create_default_floors()
+	setup_admissions()
 
 
 def setup_fixtures():

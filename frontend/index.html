@@ -12,7 +12,7 @@
     <div id="popovers"></div>
 
     <script>
-      window.csrf_token = '{{ frappe.session.csrf_token }}'
+      window.csrf_token = '{{ csrf_token }}'
       window.document.title = '{{ abbr }}'
       let link = document.querySelector("link[rel~='icon']");
       if (!link) {

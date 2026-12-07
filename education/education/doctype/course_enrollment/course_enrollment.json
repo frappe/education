@@ -23,6 +23,8 @@
   "student",
   "student_name",
   "student_applicant",
+  "previous_enrollment",
+  "student_promotion",
   "status",
   "amended_from",
   "subjects_tab",
@@ -205,6 +207,22 @@
    "label": "Subjects",
    "options": "Course Enrollment Subject",
    "read_only": 1
+  },
+  {
+   "fieldname": "previous_enrollment",
+   "fieldtype": "Link",
+   "label": "Previous Enrollment",
+   "options": "Course Enrollment",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "student_promotion",
+   "fieldtype": "Link",
+   "label": "Student Promotion",
+   "options": "Student Promotion",
+   "read_only": 1,
+   "no_copy": 1
   }
  ],
  "is_submittable": 1,
@@ -235,7 +253,7 @@
    "link_fieldname": "course_enrollment"
   }
  ],
- "modified": "2026-10-30 13:28:05.016103",
+ "modified": "2026-12-07 15:12:46.498344",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Course Enrollment",

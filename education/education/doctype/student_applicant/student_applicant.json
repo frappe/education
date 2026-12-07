@@ -8,6 +8,7 @@
  "engine": "InnoDB",
  "field_order": [
   "admission_register",
+  "admission_template",
   "first_name",
   "middle_name",
   "last_name",
@@ -27,12 +28,24 @@
   "registration_fee",
   "section_break_xuzu",
   "email_address",
+  "applicant_user",
   "student_batch",
   "image",
   "column_break_lvby",
   "academic_year",
   "academic_term",
   "paid",
+  "pipeline_section",
+  "submitted_on",
+  "status_reason",
+  "column_break_pipeline",
+  "offered_on",
+  "offer_expiry_date",
+  "responded_on",
+  "eligibility_section",
+  "eligibility_status",
+  "column_break_eligibility",
+  "eligibility_notes",
   "section_break_23",
   "title",
   "amended_from",
@@ -57,7 +70,11 @@
   "column_break_23",
   "state",
   "pincode",
-  "country"
+  "country",
+  "questions_tab",
+  "answers",
+  "documents_section",
+  "documents"
  ],
  "fields": [
   {
@@ -99,7 +116,7 @@
   },
   {
    "allow_on_submit": 1,
-   "default": "Applied",
+   "default": "Draft",
    "fieldname": "application_status",
    "fieldtype": "Select",
    "in_filter": 1,
@@ -107,7 +124,7 @@
    "in_standard_filter": 1,
    "label": "Application Status",
    "no_copy": 1,
-   "options": "Applied\nApproved\nRejected\nAdmitted",
+   "options": "Draft\nApplied\nUnder Review\nInterview\nWaitlisted\nOffered\nApproved\nAdmitted\nRejected\nDeclined\nWithdrawn",
    "read_only": 1
   },
   {
@@ -299,7 +316,7 @@
    "fieldname": "course",
    "fieldtype": "Link",
    "label": "Course",
-   "mandatory_depends_on": "eval:doc.admission_based_on===\"Program\";",
+   "mandatory_depends_on": "eval:doc.admission_based_on===\"Program\" && doc.application_status!==\"Draft\";",
    "options": "Course",
    "read_only_depends_on": "eval:doc.admission_based_on===\"Course\";"
   },
@@ -325,13 +342,13 @@
    "label": "Is already a Student"
   },
   {
-   "depends_on": "eval:doc.is_already_a_student || doc.application_status===\"Approved\";",
+   "depends_on": "eval:doc.is_already_a_student || doc.student;",
    "fieldname": "student",
    "fieldtype": "Link",
    "label": "Student",
    "mandatory_depends_on": "is_already_a_student",
    "options": "Student",
-   "read_only_depends_on": "eval:doc.application_status===\"Approved\";"
+   "read_only_depends_on": "eval:[\"Approved\",\"Admitted\"].includes(doc.application_status);"
   },
   {
    "default": "0",
@@ -361,26 +378,134 @@
    "label": "Course Fee Amount",
    "non_negative": 1,
    "options": "Company:company:default_currency",
-   "read_only": 1,
-   "reqd": 1
+   "read_only": 1
   },
   {
    "fieldname": "fee_term",
    "fieldtype": "Link",
    "label": "Fee Term",
-   "options": "Fee Term",
-   "reqd": 1
+   "options": "Fee Term"
   },
   {
    "fieldname": "student_batch",
    "fieldtype": "Link",
    "label": "Student Batch",
    "options": "Student Batch Name"
+  },
+  {
+   "fieldname": "admission_template",
+   "fieldtype": "Link",
+   "label": "Admission Template",
+   "options": "Admission Template",
+   "fetch_from": "admission_register.admission_template",
+   "read_only": 1
+  },
+  {
+   "fieldname": "applicant_user",
+   "fieldtype": "Link",
+   "label": "Applicant User",
+   "options": "User",
+   "read_only": 1,
+   "no_copy": 1,
+   "search_index": 1,
+   "description": "The portal account that owns this application."
+  },
+  {
+   "fieldname": "pipeline_section",
+   "fieldtype": "Section Break",
+   "label": "Pipeline"
+  },
+  {
+   "fieldname": "submitted_on",
+   "fieldtype": "Datetime",
+   "label": "Submitted On",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "status_reason",
+   "fieldtype": "Small Text",
+   "label": "Status Reason",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "column_break_pipeline",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "offered_on",
+   "fieldtype": "Date",
+   "label": "Offered On",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "offer_expiry_date",
+   "fieldtype": "Date",
+   "label": "Offer Expiry Date",
+   "no_copy": 1,
+   "depends_on": "eval:doc.offered_on",
+   "read_only_depends_on": "eval:doc.application_status!==\"Offered\""
+  },
+  {
+   "fieldname": "responded_on",
+   "fieldtype": "Date",
+   "label": "Responded On",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "eligibility_section",
+   "fieldtype": "Section Break",
+   "label": "Eligibility"
+  },
+  {
+   "fieldname": "eligibility_status",
+   "fieldtype": "Select",
+   "label": "Eligibility Status",
+   "options": "\nEligible\nNeeds Review\nNot Eligible",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_eligibility",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "eligibility_notes",
+   "fieldtype": "Small Text",
+   "label": "Eligibility Notes",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "questions_tab",
+   "fieldtype": "Tab Break",
+   "label": "Questions & Documents"
+  },
+  {
+   "fieldname": "answers",
+   "fieldtype": "Table",
+   "label": "Answers",
+   "options": "Student Applicant Answer"
+  },
+  {
+   "fieldname": "documents_section",
+   "fieldtype": "Section Break",
+   "label": "Documents"
+  },
+  {
+   "fieldname": "documents",
+   "fieldtype": "Table",
+   "label": "Documents",
+   "options": "Student Applicant Document"
   }
  ],
  "image_field": "image",
  "links": [],
- "modified": "2026-09-29 20:19:12.337753",
+ "modified": "2026-12-07 15:12:50.990994",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Student Applicant",
@@ -392,13 +517,31 @@
    "delete": 1,
    "email": 1,
    "export": 1,
-   "import": 1,
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "Academics User",
    "share": 1,
-   "write": 1
+   "write": 1,
+   "import": 1,
+   "role": "Academics User"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "import": 1,
+   "role": "Education Manager"
+  },
+  {
+   "read": 1,
+   "print": 1,
+   "role": "Admissions Applicant"
   }
  ],
  "row_format": "Dynamic",
@@ -406,5 +549,6 @@
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "title_field": "title"
+ "title_field": "title",
+ "track_changes": 1
 }

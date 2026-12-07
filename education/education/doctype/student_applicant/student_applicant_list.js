@@ -1,17 +1,26 @@
+const STATUS_COLORS = {
+  Draft: 'gray',
+  Applied: 'orange',
+  'Under Review': 'yellow',
+  Interview: 'purple',
+  Waitlisted: 'light-blue',
+  Offered: 'cyan',
+  Approved: 'green',
+  Admitted: 'blue',
+  Rejected: 'red',
+  Declined: 'red',
+  Withdrawn: 'gray',
+}
+
 frappe.listview_settings['Student Applicant'] = {
   add_fields: ['application_status', 'paid'],
   has_indicator_for_draft: 1,
   get_indicator: function (doc) {
-    if (doc.paid) {
-      return [__('Paid'), 'green', 'paid,=,Yes']
-    } else if (doc.application_status == 'Applied') {
-      return [__('Applied'), 'orange', 'application_status,=,Applied']
-    } else if (doc.application_status == 'Approved') {
-      return [__('Approved'), 'green', 'application_status,=,Approved']
-    } else if (doc.application_status == 'Rejected') {
-      return [__('Rejected'), 'red', 'application_status,=,Rejected']
-    } else if (doc.application_status == 'Admitted') {
-      return [__('Admitted'), 'blue', 'application_status,=,Admitted']
-    }
+    const status = doc.application_status
+    return [
+      __(status),
+      STATUS_COLORS[status] || 'gray',
+      `application_status,=,${status}`,
+    ]
   },
 }
