@@ -11,9 +11,11 @@ frappe.ui.form.on('Student Promotion', {
         status: ['in', ['Admission Open', 'Closed']],
       },
     }))
-    frm.set_query('from_course', () => ({
-      filters: { company: frm.doc.company },
-    }))
+    education.queries.setup_company_queries(frm, [
+      'from_course',
+      'to_course',
+      'from_academic_term',
+    ])
     frm.set_query('from_student_batch', () => ({
       filters: { course: frm.doc.from_course, disabled: 0 },
     }))
@@ -56,7 +58,16 @@ frappe.ui.form.on('Student Promotion', {
       frappe.msgprint(__('Select the Course first.'))
       return
     }
-    frm.call('get_students').then(() => frm.refresh_field('students'))
+    frm.call('get_students').then((r) => {
+      const rows = r.message || []
+      frm.clear_table('students')
+      rows.forEach((row) => frm.add_child('students', row))
+      frm.refresh_field('students')
+      frm.dirty()
+      if (!rows.length) {
+        frappe.msgprint(__('No running enrollments found for these filters.'))
+      }
+    })
   },
 
   from_course(frm) {

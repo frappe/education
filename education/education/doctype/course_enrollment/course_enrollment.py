@@ -683,15 +683,27 @@ def get_enrolled_subject_names(student, course, student_batch=None):
 	return [row.get("subject") for row in get_course_subjects(course) if row.get("subject")]
 
 
-@frappe.whitelist()
-def get_allowed_courses(admission_register: str, student: str | None = None):
-	"""Return register courses the student is not yet enrolled in."""
+@frappe.whitelist(methods=["GET", "POST"])
+def get_allowed_courses(
+	admission_register: str, student: str | None = None, course_enrollment: str | None = None
+):
+	"""Return register courses the student is not yet enrolled in.
+
+	Uses the same rule as validate_duplication: only submitted enrollments that are not
+	Finished count, and never the enrollment being edited.
+	"""
 	courses = get_register_courses(admission_register)
 
 	if student and courses:
 		enrolled = frappe.get_all(
 			"Course Enrollment",
-			filters={"student": student, "course": ("in", courses)},
+			filters={
+				"student": student,
+				"course": ("in", courses),
+				"name": ("!=", course_enrollment or ""),
+				"docstatus": 1,
+				"status": ("!=", STATUS_FINISHED),
+			},
 			pluck="course",
 		)
 		courses = [course for course in courses if course not in enrolled]

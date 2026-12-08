@@ -8,6 +8,7 @@ frappe.ui.form.on('Hostel', {
       query: 'education.education.doctype.building.building.building_query',
       filters: { company: frm.doc.company, campus: frm.doc.campus || '' },
     }))
+    education.queries.setup_company_queries(frm, ['warden'])
   },
 
   campus(frm) {

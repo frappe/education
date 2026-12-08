@@ -9,20 +9,7 @@ from frappe.model.document import Document
 class Campus(Document):
 	def validate(self):
 		self.campus_code = self.campus_code.strip().upper() if self.campus_code else None
-		self.validate_cost_center_company()
 		self.validate_main_campus()
-
-	def validate_cost_center_company(self):
-		if not self.cost_center or not self.company:
-			return
-
-		cost_center_company = frappe.db.get_value("Cost Center", self.cost_center, "company")
-		if cost_center_company != self.company:
-			frappe.throw(
-				_("Cost Center {0} does not belong to Company {1}.").format(
-					frappe.bold(self.cost_center), frappe.bold(self.company)
-				)
-			)
 
 	def validate_main_campus(self):
 		if not self.is_main_campus or self.disabled:

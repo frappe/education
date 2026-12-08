@@ -2,6 +2,9 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on('Program', {
+  setup: function (frm) {
+    education.queries.setup_company_queries(frm, ['area_of_study'])
+  },
   refresh: function (frm) {
     frm.trigger('set_filters')
   },

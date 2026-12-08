@@ -30,28 +30,32 @@ frappe.ui.form.on('Fee Schedule', {
 
     frm.set_query('fee_structure', () => {
       return {
-        filters: {
-          docstatus: 1,
-        },
+        filters: education.queries.company(frm.doc.company, { docstatus: 1 }),
       }
     })
 
     frm.set_query('academic_term', function (doc) {
       return {
-        filters: {
+        filters: education.queries.company(doc.company, {
           academic_year: doc.academic_year,
-        },
+        }),
       }
     })
 
     frm.set_query('student_batch', 'student_batches', function () {
       return {
-        filters: {
+        filters: education.queries.company(frm.doc.company, {
           program: frm.doc.program,
           disabled: 0,
-        },
+        }),
       }
     })
+
+    education.queries.setup_company_queries(frm, [
+      'academic_year',
+      'campus',
+      'department',
+    ])
 
     frappe.realtime.on('fee_schedule_progress', function (data) {
       if (data.reload && data.reload === 1) {

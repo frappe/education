@@ -12,11 +12,12 @@ frappe.ui.form.on('Assessment Plan', {
     })
     frm.set_query('subject', function () {
       return {
-        filters: {
+        filters: education.queries.company(frm.doc.company, {
           course: frm.doc.course,
-        },
+        }),
       }
     })
+    education.queries.setup_company_queries(frm, ['faculty', 'campus'])
     set_academic_queries(frm)
     set_room_query(frm)
     set_default_academic_year(frm)
@@ -92,6 +93,7 @@ function set_room_query(frm) {
   frm.set_query('room', () => ({
     query: 'education.education.doctype.room.room.room_query',
     filters: {
+      company: frm.doc.company,
       campus: frm.doc.campus,
     },
   }))

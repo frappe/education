@@ -2,6 +2,13 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on('Fee Term', {
+  setup(frm) {
+    education.queries.setup_company_queries(frm, ['campus'])
+    frm.set_query('cost_center', () => ({
+      filters: education.queries.company(frm.doc.company, { is_group: 0 }),
+    }))
+  },
+
   refresh(frm) {
     set_receivable_account_query(frm)
     frm.trigger('term_type')

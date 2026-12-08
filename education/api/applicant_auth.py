@@ -27,6 +27,7 @@ CODE_TTL_SECONDS = 10 * 60
 MAX_ATTEMPTS = 5
 
 
+# nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(limit=20, seconds=60 * 60)
 @rate_limit(key="email", limit=5, seconds=60 * 60, ip_based=False)
@@ -58,6 +59,7 @@ def send_verification_code(email: str, first_name: str, last_name: str | None = 
 	return {"sent": True}
 
 
+# nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(limit=30, seconds=60 * 60)
 @rate_limit(key="email", limit=10, seconds=60 * 60, ip_based=False)

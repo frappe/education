@@ -15,9 +15,7 @@ frappe.ui.form.on('Fee Plan', {
   refresh(frm) {
     frm.set_query('fee_term', function () {
       return {
-        filters: {
-          docstatus: 1,
-        },
+        filters: education.queries.company(frm.doc.company, { docstatus: 1 }),
       }
     })
 

@@ -24,11 +24,16 @@ frappe.ui.form.on('Course', {
 
     frm.set_query('fee_term', function () {
       return {
-        filters: {
-          docstatus: 1,
-        },
+        filters: education.queries.company(frm.doc.company, { docstatus: 1 }),
       }
     })
+
+    education.queries.setup_company_queries(frm, [
+      'program',
+      'next_course',
+      'area_of_specialization',
+      'department',
+    ])
 
     frm.set_query('grade_template', 'subjects', function () {
       return {

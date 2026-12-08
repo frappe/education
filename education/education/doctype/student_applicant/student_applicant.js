@@ -30,7 +30,7 @@ frappe.ui.form.on('Student Applicant', {
           },
         }
       }
-      return {}
+      return { filters: education.queries.company(frm.doc.company) }
     })
 
     frm.set_query('student_batch', function () {

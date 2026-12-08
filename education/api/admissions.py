@@ -2,7 +2,8 @@
 # For license information, please see license.txt
 
 """Portal API for applicants. Applicants only have read access to Student Applicant, so every
-write here runs with ignore_permissions after checking that the session user owns the application."""
+write here runs with ignore_permissions after checking that the session user owns the application.
+"""
 
 import frappe
 from frappe import _
@@ -13,9 +14,13 @@ from education.education.doctype.admission_register.admission_register import (
 	REGISTER_TYPE_CONTINUING,
 	STATUS_ADMISSION_OPEN,
 )
-from education.education.doctype.admission_template.admission_template import get_select_options
+from education.education.doctype.admission_template.admission_template import (
+	get_select_options,
+)
 from education.education.doctype.student_applicant.documents import DOCUMENT_REJECTED
-from education.education.doctype.student_applicant.notifications import OFFER_LETTER_PRINT_FORMAT
+from education.education.doctype.student_applicant.notifications import (
+	OFFER_LETTER_PRINT_FORMAT,
+)
 from education.education.doctype.student_applicant.pipeline import (
 	ADMITTED,
 	APPROVED,
@@ -60,6 +65,7 @@ READ_ONLY_FIELDS = (
 OFFER_LETTER_STATUSES = (OFFERED, APPROVED, ADMITTED)
 
 
+# nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
 @frappe.whitelist(allow_guest=True, methods=["GET"])
 def get_open_registers():
 	registers = frappe.get_all(
@@ -70,7 +76,15 @@ def get_open_registers():
 			"register_type": ("!=", REGISTER_TYPE_CONTINUING),
 			"end_date": (">=", today()),
 		},
-		fields=["name", "title", "academic_year", "admission_based_on", "course", "program", "end_date"],
+		fields=[
+			"name",
+			"title",
+			"academic_year",
+			"admission_based_on",
+			"course",
+			"program",
+			"end_date",
+		],
 		order_by="end_date asc",
 	)
 	for register in registers:
@@ -78,6 +92,7 @@ def get_open_registers():
 	return registers
 
 
+# nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
 @frappe.whitelist(allow_guest=True, methods=["GET"])
 def get_application_form(admission_register: str):
 	validate_register_open(admission_register)
@@ -116,7 +131,8 @@ def create_application(admission_register: str, course: str | None = None):
 	# accounts made by Sign Up have no roles; the role lets the applicant read and print the application
 	add_applicant_role(user)
 	existing = frappe.db.get_value(
-		"Student Applicant", {"admission_register": admission_register, "applicant_user": user}
+		"Student Applicant",
+		{"admission_register": admission_register, "applicant_user": user},
 	)
 	if existing:
 		return existing
@@ -275,7 +291,11 @@ def download_offer_letter(name: str):
 
 	frappe.local.response.filename = f"{_('Offer Letter')} {applicant.name}.pdf"
 	frappe.local.response.filecontent = frappe.get_print(
-		applicant.doctype, applicant.name, OFFER_LETTER_PRINT_FORMAT, doc=applicant, as_pdf=True
+		applicant.doctype,
+		applicant.name,
+		OFFER_LETTER_PRINT_FORMAT,
+		doc=applicant,
+		as_pdf=True,
 	)
 	frappe.local.response.type = "pdf"
 

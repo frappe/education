@@ -216,6 +216,10 @@ has_permission = {
 # Hook on document methods and events
 
 doc_events = {
+	"*": {
+		# returns at once for doctypes outside the Education module
+		"validate": "education.education.company.validate_company_links",
+	},
 	"Payment Entry": {
 		"on_submit": "education.overrides.payment_entry.on_payment_entry_submit",
 		"on_cancel": "education.overrides.payment_entry.on_payment_entry_cancel",

@@ -14,26 +14,11 @@ SEAT_RESERVING_STATUSES = ("Offered", "Approved")
 class StudentBatchName(Document):
 	def validate(self):
 		self.validate_dates()
-		self.validate_company()
 		self.validate_strength()
 
 	def validate_dates(self):
 		if self.start_date and self.end_date and getdate(self.end_date) < getdate(self.start_date):
 			frappe.throw(_("End Date cannot be before Start Date"))
-
-	def validate_company(self):
-		if not self.course:
-			return
-
-		course_company = frappe.db.get_value("Course", self.course, "company")
-		if course_company and self.company and course_company != self.company:
-			frappe.throw(
-				_("Company {0} does not match the Company {1} of Course {2}").format(
-					frappe.bold(self.company),
-					frappe.bold(course_company),
-					frappe.bold(self.course),
-				)
-			)
 
 	def validate_strength(self):
 		if cint(self.max_strength) < 0:

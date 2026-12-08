@@ -79,27 +79,27 @@ class StudentPromotion(Document):
 
 	@frappe.whitelist(methods=["POST"])
 	def get_students(self):
-		"""Fill the table with the running enrollments of the course."""
+		"""Rows for the running enrollments of the course. The form adds them to the table.
+
+		Rows appended here would come back without names, and the desk then loses them from
+		its local store, so an opened row can no longer be closed.
+		"""
 		self.check_permission("write")
 		if self.docstatus != 0:
 			frappe.throw(_("Students can only be loaded into a draft promotion."))
 
 		is_final_level = cint(frappe.db.get_value("Course", self.from_course, "is_final_level"))
-		self.set("students", [])
-		for enrollment in self.get_running_enrollments():
-			self.append(
-				"students",
-				{
-					"student": enrollment.student,
-					"student_name": enrollment.student_name,
-					"from_enrollment": enrollment.name,
-					"outcome": OUTCOME_GRADUATE if is_final_level else OUTCOME_PROMOTE,
-					"overall_grade": get_overall_grade(enrollment),
-					"outstanding_amount": get_student_outstanding(enrollment.student, self.company),
-				},
-			)
-		if not self.students:
-			frappe.msgprint(_("No running enrollments found for these filters."))
+		return [
+			{
+				"student": enrollment.student,
+				"student_name": enrollment.student_name,
+				"from_enrollment": enrollment.name,
+				"outcome": OUTCOME_GRADUATE if is_final_level else OUTCOME_PROMOTE,
+				"overall_grade": get_overall_grade(enrollment),
+				"outstanding_amount": get_student_outstanding(enrollment.student, self.company),
+			}
+			for enrollment in self.get_running_enrollments()
+		]
 
 	@frappe.whitelist(methods=["POST"])
 	def retry_failed(self):
@@ -148,7 +148,7 @@ class StudentPromotion(Document):
 		register = frappe.db.get_value(
 			"Admission Register",
 			self.to_admission_register,
-			["docstatus", "register_type", "status", "company"],
+			["docstatus", "register_type", "status"],
 			as_dict=True,
 		)
 		if not register or register.docstatus != 1:
@@ -158,10 +158,6 @@ class StudentPromotion(Document):
 		if register.status not in ENROLLMENT_ALLOWED_STATUSES:
 			frappe.throw(
 				_("Admission Register {0} is not open for enrollment.").format(self.to_admission_register)
-			)
-		if register.company != self.company:
-			frappe.throw(
-				_("Admission Register {0} belongs to another company.").format(self.to_admission_register)
 			)
 
 	def validate_students(self):

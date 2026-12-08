@@ -64,7 +64,13 @@ class PromotionRunner:
 			frappe.db.set_value("Course Enrollment", row.from_enrollment, "status", STATUS_FINISHED)
 			new_enrollment = self.create_enrollment(row) if row.outcome in NEW_ENROLLMENT_OUTCOMES else None
 			self.update_student(row)
-			row.db_set({"row_status": ROW_DONE, "new_enrollment": new_enrollment, "error": None})
+			row.db_set(
+				{
+					"row_status": ROW_DONE,
+					"new_enrollment": new_enrollment,
+					"error": None,
+				}
+			)
 		except Exception as error:
 			frappe.db.rollback(save_point="promotion_row")
 			frappe.log_error(
@@ -76,7 +82,10 @@ class PromotionRunner:
 	def create_enrollment(self, row):
 		promotion = self.promotion
 		current = frappe.db.get_value(
-			"Course Enrollment", row.from_enrollment, ["course", "student_batch"], as_dict=True
+			"Course Enrollment",
+			row.from_enrollment,
+			["course", "student_batch"],
+			as_dict=True,
 		)
 		promoted = row.outcome == OUTCOME_PROMOTE
 		enrollment = frappe.get_doc(
@@ -84,9 +93,11 @@ class PromotionRunner:
 				"doctype": "Course Enrollment",
 				"student": row.student,
 				"course": promotion.to_course if promoted else current.course,
-				"student_batch": promotion.to_student_batch
-				if promoted
-				else promotion.repeat_student_batch or current.student_batch,
+				"student_batch": (
+					promotion.to_student_batch
+					if promoted
+					else promotion.repeat_student_batch or current.student_batch
+				),
 				"fee_term": promotion.to_fee_term if promoted else None,
 				"company": promotion.company,
 				"admission_register": promotion.to_admission_register,
@@ -105,7 +116,11 @@ class PromotionRunner:
 			frappe.db.set_value(
 				"Student",
 				row.student,
-				{"enabled": 0, "date_of_leaving": leaving_date, "reason_for_leaving": row.reason_for_leaving},
+				{
+					"enabled": 0,
+					"date_of_leaving": leaving_date,
+					"reason_for_leaving": row.reason_for_leaving,
+				},
 			)
 		elif row.outcome == OUTCOME_GRADUATE:
 			frappe.db.set_value("Student", row.student, {"alumni": 1, "date_of_leaving": leaving_date})
@@ -131,4 +146,5 @@ class PromotionRunner:
 
 	def commit(self):
 		if not frappe.flags.in_test:
-			frappe.db.commit()  # nosemgrep: each row of a long job is saved on its own
+			# nosemgrep: frappe-semgrep-rules.rules.frappe-manual-commit
+			frappe.db.commit()

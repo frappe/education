@@ -7,11 +7,12 @@
  "field_order": [
   "naming_series",
   "from_section",
-  "company",
-  "from_academic_term",
   "column_break_1",
   "from_course",
   "from_student_batch",
+  "column_break_xbik",
+  "company",
+  "from_academic_term",
   "to_section",
   "to_admission_register",
   "to_academic_term",
@@ -33,14 +34,14 @@
  ],
  "fields": [
   {
+   "default": "EDU-PROM-.YYYY.-",
    "fieldname": "naming_series",
    "fieldtype": "Select",
+   "hidden": 1,
    "label": "Naming Series",
-   "options": "EDU-PROM-.YYYY.-",
-   "default": "EDU-PROM-.YYYY.-",
-   "set_only_once": 1,
    "no_copy": 1,
-   "hidden": 1
+   "options": "EDU-PROM-.YYYY.-",
+   "set_only_once": 1
   },
   {
    "fieldname": "from_section",
@@ -55,12 +56,12 @@
    "reqd": 1
   },
   {
+   "description": "Leave empty to include enrollments of every term.",
    "fieldname": "from_academic_term",
    "fieldtype": "Link",
-   "label": "Academic Term",
-   "options": "Academic Term",
    "in_list_view": 1,
-   "description": "Leave empty to include enrollments of every term."
+   "label": "Academic Term",
+   "options": "Academic Term"
   },
   {
    "fieldname": "column_break_1",
@@ -69,17 +70,17 @@
   {
    "fieldname": "from_course",
    "fieldtype": "Link",
+   "in_list_view": 1,
    "label": "Course",
    "options": "Course",
-   "reqd": 1,
-   "in_list_view": 1
+   "reqd": 1
   },
   {
+   "description": "Leave empty to include every batch of the course.",
    "fieldname": "from_student_batch",
    "fieldtype": "Link",
    "label": "Student Batch",
-   "options": "Student Batch Name",
-   "description": "Leave empty to include every batch of the course."
+   "options": "Student Batch Name"
   },
   {
    "fieldname": "to_section",
@@ -87,26 +88,26 @@
    "label": "To"
   },
   {
+   "description": "A submitted Admission Register of type Continuing.",
    "fieldname": "to_admission_register",
    "fieldtype": "Link",
    "label": "Admission Register",
    "options": "Admission Register",
-   "reqd": 1,
-   "description": "A submitted Admission Register of type Continuing."
+   "reqd": 1
   },
   {
+   "fetch_from": "to_admission_register.academic_term",
    "fieldname": "to_academic_term",
    "fieldtype": "Link",
    "label": "Academic Term",
    "options": "Academic Term",
-   "fetch_from": "to_admission_register.academic_term",
    "read_only": 1
   },
   {
+   "default": "Today",
    "fieldname": "enrollment_date",
    "fieldtype": "Date",
    "label": "Enrollment Date",
-   "default": "Today",
    "reqd": 1
   },
   {
@@ -114,11 +115,11 @@
    "fieldtype": "Column Break"
   },
   {
+   "description": "Defaults to the Next Course of the course.",
    "fieldname": "to_course",
    "fieldtype": "Link",
    "label": "Next Course",
-   "options": "Course",
-   "description": "Defaults to the Next Course of the course."
+   "options": "Course"
   },
   {
    "fieldname": "to_student_batch",
@@ -143,10 +144,10 @@
    "options": "Student Batch Name"
   },
   {
+   "default": "Today",
    "fieldname": "leaving_date",
    "fieldtype": "Date",
-   "label": "Leaving Date",
-   "default": "Today"
+   "label": "Leaving Date"
   },
   {
    "fieldname": "students_section",
@@ -154,10 +155,10 @@
    "label": "Students"
   },
   {
+   "depends_on": "eval:doc.docstatus===0",
    "fieldname": "get_students",
    "fieldtype": "Button",
-   "label": "Get Students",
-   "depends_on": "eval:doc.docstatus===0"
+   "label": "Get Students"
   },
   {
    "fieldname": "students",
@@ -171,16 +172,16 @@
    "fieldtype": "Section Break"
   },
   {
+   "allow_on_submit": 1,
+   "default": "Draft",
    "fieldname": "status",
    "fieldtype": "Select",
-   "label": "Status",
-   "options": "Draft\nQueued\nIn Progress\nCompleted\nPartly Failed\nCancelled",
-   "default": "Draft",
-   "read_only": 1,
-   "allow_on_submit": 1,
-   "no_copy": 1,
    "in_list_view": 1,
-   "in_standard_filter": 1
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Draft\nQueued\nIn Progress\nCompleted\nPartly Failed\nCancelled",
+   "read_only": 1
   },
   {
    "fieldname": "column_break_4",
@@ -190,17 +191,21 @@
    "fieldname": "amended_from",
    "fieldtype": "Link",
    "label": "Amended From",
-   "options": "Student Promotion",
-   "read_only": 1,
    "no_copy": 1,
-   "print_hide": 1
+   "options": "Student Promotion",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_xbik",
+   "fieldtype": "Column Break"
   }
  ],
  "grid_page_length": 50,
- "index_web_pages_for_search": 1,
  "is_submittable": 1,
+ "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-07 15:12:11.708627",
+ "modified": "2026-12-08 11:23:20.190961",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Student Promotion",
@@ -208,6 +213,8 @@
  "owner": "Administrator",
  "permissions": [
   {
+   "amend": 1,
+   "cancel": 1,
    "create": 1,
    "delete": 1,
    "email": 1,
@@ -215,14 +222,14 @@
    "print": 1,
    "read": 1,
    "report": 1,
+   "role": "Education Manager",
    "share": 1,
-   "write": 1,
    "submit": 1,
-   "cancel": 1,
-   "amend": 1,
-   "role": "Education Manager"
+   "write": 1
   },
   {
+   "amend": 1,
+   "cancel": 1,
    "create": 1,
    "delete": 1,
    "email": 1,
@@ -230,14 +237,14 @@
    "print": 1,
    "read": 1,
    "report": 1,
+   "role": "Academics User",
    "share": 1,
-   "write": 1,
    "submit": 1,
-   "cancel": 1,
-   "amend": 1,
-   "role": "Academics User"
+   "write": 1
   },
   {
+   "amend": 1,
+   "cancel": 1,
    "create": 1,
    "delete": 1,
    "email": 1,
@@ -245,12 +252,10 @@
    "print": 1,
    "read": 1,
    "report": 1,
+   "role": "System Manager",
    "share": 1,
-   "write": 1,
    "submit": 1,
-   "cancel": 1,
-   "amend": 1,
-   "role": "System Manager"
+   "write": 1
   }
  ],
  "row_format": "Dynamic",

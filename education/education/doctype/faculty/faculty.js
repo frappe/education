@@ -2,6 +2,18 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on('Faculty', {
+  setup(frm) {
+    education.queries.setup_company_queries(frm, [
+      'employee',
+      'main_department',
+    ])
+    education.queries.setup_company_queries(
+      frm,
+      ['department'],
+      'allowed_departments'
+    )
+  },
+
   refresh(frm) {
     set_course_subject_fields_read_only(frm)
     frappe.db

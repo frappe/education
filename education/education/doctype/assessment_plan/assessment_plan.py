@@ -17,7 +17,6 @@ class AssessmentPlan(Document):
 		self.validate_max_score()
 		self.validate_subject()
 		self.validate_academic_year_and_term()
-		self.validate_company()
 
 	def validate_subject(self):
 		if not (self.subject and self.course):
@@ -88,25 +87,6 @@ class AssessmentPlan(Document):
 			frappe.throw(
 				_("Schedule Date cannot be after the end of {0} {1}").format(_(doctype), frappe.bold(name))
 			)
-
-	def validate_company(self):
-		if not self.company:
-			return
-
-		for doctype, value in (
-			("Student Batch Name", self.student_batch),
-			("Course", self.course),
-			("Academic Year", self.academic_year),
-			("Academic Term", self.academic_term),
-		):
-			if not value:
-				continue
-
-			company = frappe.db.get_value(doctype, value, "company")
-			if company and company != self.company:
-				frappe.throw(
-					_("Company must be the same as that of {0} {1}").format(_(doctype), frappe.bold(value))
-				)
 
 	def validate_overlap(self):
 		"""Validates overlap for Batch, Faculty, Room"""

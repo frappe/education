@@ -57,6 +57,10 @@ def room_query(
 		.offset(start)
 	)
 
+	company = filters.get("company")
+	if company:
+		query = query.where((IfNull(room.company, "") == "") | (room.company == company))
+
 	campus = filters.get("campus")
 	if campus:
 		query = query.where((IfNull(room.campus, "") == "") | (room.campus == campus))

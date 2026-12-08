@@ -56,6 +56,7 @@
    "reqd": 1
   },
   {
+   "default": "Today",
    "fieldname": "enrollment_date",
    "fieldtype": "Date",
    "label": "Enrollment Date",
@@ -212,20 +213,21 @@
    "fieldname": "previous_enrollment",
    "fieldtype": "Link",
    "label": "Previous Enrollment",
+   "no_copy": 1,
    "options": "Course Enrollment",
-   "read_only": 1,
-   "no_copy": 1
+   "read_only": 1
   },
   {
    "fieldname": "student_promotion",
    "fieldtype": "Link",
    "label": "Student Promotion",
+   "no_copy": 1,
    "options": "Student Promotion",
-   "read_only": 1,
-   "no_copy": 1
+   "read_only": 1
   }
  ],
  "is_submittable": 1,
+ "link_display_mode": "Search",
  "links": [
   {
    "group": "Fee",
@@ -253,7 +255,7 @@
    "link_fieldname": "course_enrollment"
   }
  ],
- "modified": "2026-12-07 15:12:46.498344",
+ "modified": "2026-12-08 11:18:37.335369",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Course Enrollment",

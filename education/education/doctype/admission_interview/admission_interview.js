@@ -12,8 +12,9 @@ frappe.ui.form.on('Admission Interview', {
       },
     }))
     frm.set_query('room', () => ({
-      filters: { disabled: 0, company: frm.doc.company },
+      filters: education.queries.company(frm.doc.company, { disabled: 0 }),
     }))
+    education.queries.setup_company_queries(frm, ['faculty'], 'interviewers')
   },
 
   refresh(frm) {
