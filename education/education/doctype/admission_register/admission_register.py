@@ -15,13 +15,24 @@ STATUS_ADMISSION_OPEN = "Admission Open"
 STATUS_CLOSED = "Closed"
 STATUS_CANCELLED = "Cancelled"
 
+REGISTER_TYPE_NEW_INTAKE = "New Intake"
+REGISTER_TYPE_CONTINUING = "Continuing"
+
 APPLICATION_ALLOWED_STATUSES = (STATUS_ADMISSION_OPEN,)
 ENROLLMENT_ALLOWED_STATUSES = (STATUS_ADMISSION_OPEN, STATUS_CLOSED)
 WEBSITE_VISIBLE_STATUSES = (STATUS_PUBLISHED, STATUS_ADMISSION_OPEN)
 
+# A new intake is published, then opened. Closing ends an open admission; to drop an intake
+# that never opened, unpublish and cancel it. The daily job still closes expired ones.
 STATUS_TRANSITIONS = {
-	STATUS_SUBMITTED: {STATUS_PUBLISHED, STATUS_CLOSED},
-	STATUS_PUBLISHED: {STATUS_SUBMITTED, STATUS_ADMISSION_OPEN, STATUS_CLOSED},
+	STATUS_SUBMITTED: {STATUS_PUBLISHED},
+	STATUS_PUBLISHED: {STATUS_SUBMITTED, STATUS_ADMISSION_OPEN},
+	STATUS_ADMISSION_OPEN: {STATUS_CLOSED},
+	STATUS_CLOSED: {STATUS_ADMISSION_OPEN},
+}
+# A Continuing register takes no applications, so it is never published: it opens for enrollment.
+CONTINUING_STATUS_TRANSITIONS = {
+	STATUS_SUBMITTED: {STATUS_ADMISSION_OPEN},
 	STATUS_ADMISSION_OPEN: {STATUS_CLOSED},
 	STATUS_CLOSED: {STATUS_ADMISSION_OPEN},
 }
@@ -36,8 +47,9 @@ class AdmissionRegister(WebsiteGenerator):
 
 		self.set_title()
 		self.set_route()
-		self.published = cint(self.docstatus == 1 and self.status in WEBSITE_VISIBLE_STATUSES)
+		self.published = self.is_website_visible()
 		self.validate_academic_term()
+		self.validate_admission_template()
 		validate_campus(self)
 
 		if self.end_date < self.start_date:
@@ -81,6 +93,26 @@ class AdmissionRegister(WebsiteGenerator):
 			frappe.throw(
 				_("Academic Term {0} does not belong to Academic Year {1}").format(
 					frappe.bold(self.academic_term), frappe.bold(self.academic_year)
+				)
+			)
+
+	def validate_admission_template(self):
+		if self.register_type == REGISTER_TYPE_CONTINUING:
+			self.admission_template = None
+		if not self.admission_template:
+			return
+
+		template = frappe.db.get_value(
+			"Admission Template", self.admission_template, ["company", "disabled"], as_dict=True
+		)
+		if template.disabled:
+			frappe.throw(
+				_("Admission Template {0} is disabled.").format(frappe.bold(self.admission_template))
+			)
+		if template.company and template.company != self.company:
+			frappe.throw(
+				_("Admission Template {0} belongs to Company {1}.").format(
+					frappe.bold(self.admission_template), frappe.bold(template.company)
 				)
 			)
 
@@ -161,8 +193,7 @@ class AdmissionRegister(WebsiteGenerator):
 			self.sync_website_published()
 			return
 
-		allowed = STATUS_TRANSITIONS.get(self.status, set())
-		if status not in allowed:
+		if status not in self.get_allowed_statuses():
 			frappe.throw(
 				_("Cannot change status from {0} to {1}.").format(
 					frappe.bold(self.status), frappe.bold(status)
@@ -174,8 +205,25 @@ class AdmissionRegister(WebsiteGenerator):
 		self.sync_website_published()
 		self.notify_update()
 
+	def get_allowed_statuses(self):
+		if self.flags.closing_expired:
+			return {STATUS_CLOSED}
+		transitions = (
+			CONTINUING_STATUS_TRANSITIONS
+			if self.register_type == REGISTER_TYPE_CONTINUING
+			else STATUS_TRANSITIONS
+		)
+		return transitions.get(self.status, set())
+
+	def is_website_visible(self):
+		return cint(
+			self.docstatus == 1
+			and self.status in WEBSITE_VISIBLE_STATUSES
+			and self.register_type != REGISTER_TYPE_CONTINUING
+		)
+
 	def sync_website_published(self):
-		published = cint(self.docstatus == 1 and self.status in WEBSITE_VISIBLE_STATUSES)
+		published = self.is_website_visible()
 		if not self.route:
 			self.db_set("route", self.make_route())
 		if cint(self.published) != published:
@@ -198,7 +246,9 @@ class AdmissionRegister(WebsiteGenerator):
 		context.no_cache = 1
 		context.show_sidebar = True
 		context.title = self.title or self.name
-		context.show_apply_button = self.status == STATUS_ADMISSION_OPEN
+		context.show_apply_button = (
+			self.status == STATUS_ADMISSION_OPEN and self.register_type != REGISTER_TYPE_CONTINUING
+		)
 		context.parents = [
 			{
 				"name": "admission-registers",
@@ -271,13 +321,15 @@ def close_expired_admissions():
 		pluck="name",
 	)
 	for name in registers:
-		_run_scheduled_status_change(name, STATUS_CLOSED)
+		_run_scheduled_status_change(name, STATUS_CLOSED, closing_expired=True)
 
 
-def _run_scheduled_status_change(name, status):
+def _run_scheduled_status_change(name, status, closing_expired=False):
 	try:
 		doc = frappe.get_doc("Admission Register", name)
 		doc.flags.ignore_permissions = True
+		# an intake whose end date passed is closed from any stage, even if it never opened
+		doc.flags.closing_expired = closing_expired
 		doc.set_admission_status(status)
 		if not frappe.flags.in_test:
 			frappe.db.commit()

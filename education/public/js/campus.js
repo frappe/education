@@ -106,7 +106,7 @@ function bind_campus_forms() {
         education.setup_schedule_campus(frm)
         frm.set_query('room', () => ({
           query: 'education.education.doctype.room.room.room_query',
-          filters: { campus: frm.doc.campus },
+          filters: { company: frm.doc.company, campus: frm.doc.campus },
         }))
       },
       refresh(frm) {

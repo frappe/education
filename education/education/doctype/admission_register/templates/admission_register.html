@@ -105,7 +105,7 @@
 							<td>{{ frappe.format_value(row.course_fee_amount, {"fieldtype": "Currency"}) }}</td>
 							{%- if show_apply_button -%}
 							<td>
-								<a class="btn btn-sm btn-primary" href="/student-applicant/new?admission_register={{ doc.name }}&course={{ row.course }}">
+								<a class="btn btn-sm btn-primary" href="/student-portal/apply/{{ doc.name | urlencode }}?course={{ row.course | urlencode }}">
 									{{ _("Apply Now") }}
 								</a>
 							</td>
@@ -117,7 +117,7 @@
 		</div>
 	{% elif show_apply_button %}
 		<p>
-			<a class="btn btn-primary" href="/student-applicant/new?admission_register={{ doc.name }}">
+			<a class="btn btn-primary" href="/student-portal/apply/{{ doc.name | urlencode }}">
 				{{ _("Apply Now") }}
 			</a>
 		</p>

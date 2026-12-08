@@ -2,13 +2,26 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on('Course Enrollment', {
+  onload: function (frm) {
+    if (frm.is_new()) {
+      const fields_to_clear = [
+        'student_batch',
+        'enrollment_date',
+        'roll_number',
+        'fee_plan',
+        'billing_status',
+        'billing_error',
+      ]
+      fields_to_clear.forEach((field) => frm.set_value(field, null))
+    }
+  },
   refresh: function (frm) {
     frm.set_query('admission_register', function () {
       return {
-        filters: {
+        filters: education.queries.company(frm.doc.company, {
           docstatus: 1,
           status: ['in', ['Admission Open', 'Closed']],
-        },
+        }),
       }
     })
 
@@ -113,17 +126,6 @@ frappe.ui.form.on('Course Enrollment', {
   company: function (frm) {
     frm.set_value('admission_register', null)
     frm.set_value('fee_term', null)
-    if (frm.doc.company) {
-      frm.set_query('admission_register', function () {
-        return {
-          filters: {
-            company: frm.doc.company,
-            docstatus: 1,
-            status: ['in', ['Admission Open', 'Closed']],
-          },
-        }
-      })
-    }
   },
 
   admission_register: function (frm) {
@@ -168,6 +170,7 @@ frappe.ui.form.on('Course Enrollment', {
         args: {
           admission_register: frm.doc.admission_register,
           student: frm.doc.student,
+          course_enrollment: frm.is_new() ? null : frm.doc.name,
         },
       })
       .then((r) => {

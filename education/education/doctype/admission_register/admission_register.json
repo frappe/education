@@ -7,24 +7,27 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "register_type",
   "academic_year",
   "academic_term",
   "start_date",
   "end_date",
   "minimum_age",
+  "age_as_of_date",
   "column_break_tsxg",
   "admission_based_on",
   "max_number_of_admissions",
   "course",
   "program",
-  "registration_fee",
+  "registration_fee_item",
+  "course_fee_amount",
+  "registration_fee_amount",
   "column_break_mmuc",
   "company",
   "campus",
-  "registration_fee_item",
-  "registration_fee_amount",
-  "course_fee_amount",
+  "admission_template",
   "status",
+  "registration_fee",
   "section_break_qoyw",
   "courses",
   "website_section",
@@ -245,13 +248,37 @@
    "label": "Published",
    "no_copy": 1,
    "read_only": 1
+  },
+  {
+   "default": "New Intake",
+   "description": "New Intake registers take applications. Continuing registers are used by Student Promotion.",
+   "fieldname": "register_type",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Register Type",
+   "options": "New Intake\nContinuing"
+  },
+  {
+   "allow_on_submit": 1,
+   "description": "Minimum age and age rules are checked on this date. Defaults to the Start Date.",
+   "fieldname": "age_as_of_date",
+   "fieldtype": "Date",
+   "label": "Age As Of Date"
+  },
+  {
+   "depends_on": "eval:doc.register_type!==\"Continuing\"",
+   "description": "Questions, required documents, eligibility rules and pipeline steps for applicants.",
+   "fieldname": "admission_template",
+   "fieldtype": "Link",
+   "label": "Admission Template",
+   "options": "Admission Template"
   }
  ],
  "grid_page_length": 50,
  "has_web_view": 1,
- "index_web_pages_for_search": 1,
  "is_published_field": "published",
  "is_submittable": 1,
+ "link_display_mode": "Search",
  "links": [
   {
    "group": "Admission",
@@ -264,7 +291,7 @@
    "link_fieldname": "admission_register"
   }
  ],
- "modified": "2026-09-21 19:59:07.577983",
+ "modified": "2026-12-07 15:10:42.277711",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Admission Register",
@@ -283,6 +310,25 @@
    "share": 1,
    "submit": 1,
    "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Education Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Academics User"
   }
  ],
  "route": "admission-registers",

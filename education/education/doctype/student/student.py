@@ -116,7 +116,7 @@ class Student(Document):
 			customer.customer_group = self.customer_group
 		customer.customer_name = self.student_name
 		customer.image = self.image
-		customer.save()
+		customer.save(ignore_permissions=self.flags.ignore_permissions)
 
 		frappe.msgprint(_("Customer {0} updated").format(customer.name), alert=True)
 
@@ -130,7 +130,7 @@ class Student(Document):
 				"customer_type": "Individual",
 				"image": self.image,
 			}
-		).insert()
+		).insert(ignore_permissions=self.flags.ignore_permissions)
 
 		frappe.db.set_value("Student", self.name, "customer", customer.name)
 		frappe.msgprint(

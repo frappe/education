@@ -6,30 +6,19 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, getdate
 
+FINISHED = "Finished"
+# Student Applicant statuses that reserve a seat before enrollment
+SEAT_RESERVING_STATUSES = ("Offered", "Approved")
+
 
 class StudentBatchName(Document):
 	def validate(self):
 		self.validate_dates()
-		self.validate_company()
 		self.validate_strength()
 
 	def validate_dates(self):
 		if self.start_date and self.end_date and getdate(self.end_date) < getdate(self.start_date):
 			frappe.throw(_("End Date cannot be before Start Date"))
-
-	def validate_company(self):
-		if not self.course:
-			return
-
-		course_company = frappe.db.get_value("Course", self.course, "company")
-		if course_company and self.company and course_company != self.company:
-			frappe.throw(
-				_("Company {0} does not match the Company {1} of Course {2}").format(
-					frappe.bold(self.company),
-					frappe.bold(course_company),
-					frappe.bold(self.course),
-				)
-			)
 
 	def validate_strength(self):
 		if cint(self.max_strength) < 0:
@@ -47,17 +36,22 @@ class StudentBatchName(Document):
 			)
 
 
+def get_current_enrollment_filters(batch):
+	"""Finished enrollments (last year's students of a reused batch) do not hold a seat."""
+	return {"student_batch": batch, "docstatus": 1, "status": ("!=", FINISHED)}
+
+
 def get_batch_strength(batch):
 	"""Return the number of students enrolled in the batch."""
-	return frappe.db.count("Course Enrollment", {"student_batch": batch, "docstatus": 1})
+	return frappe.db.count("Course Enrollment", get_current_enrollment_filters(batch))
 
 
 def get_batch_occupancy(batch, exclude_applicant=None, exclude_enrollment=None):
-	"""Return seats taken by submitted enrollments and approved applicants not yet enrolled."""
+	"""Return seats taken by current enrollments and by offered or approved applicants not yet enrolled."""
 	if not batch:
 		return 0
 
-	enrollment_filters = {"student_batch": batch, "docstatus": 1}
+	enrollment_filters = get_current_enrollment_filters(batch)
 	if exclude_enrollment:
 		enrollment_filters["name"] = ("!=", exclude_enrollment)
 
@@ -77,7 +71,7 @@ def get_batch_occupancy(batch, exclude_applicant=None, exclude_enrollment=None):
 
 	approved_applicants = frappe.get_all(
 		"Student Applicant",
-		filters={"student_batch": batch, "application_status": "Approved"},
+		filters={"student_batch": batch, "application_status": ("in", SEAT_RESERVING_STATUSES)},
 		pluck="name",
 	)
 	reserved = sum(
@@ -138,6 +132,6 @@ def get_batch_students(batch, include_inactive=0):
 	)
 
 	if not cint(include_inactive):
-		query = query.where(student.enabled == 1)
+		query = query.where(student.enabled == 1).where(enrollment.status != FINISHED)
 
 	return query.run(as_dict=True)

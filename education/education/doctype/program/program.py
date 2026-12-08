@@ -11,7 +11,6 @@ from frappe.model.document import Document
 class Program(Document):
 	def validate(self):
 		self.validate_unit_load()
-		self.validate_department_company()
 
 	def validate_unit_load(self):
 		if (
@@ -20,18 +19,6 @@ class Program(Document):
 			and self.minimum_unit_load > self.maximum_unit_load
 		):
 			frappe.throw(_("Minimum Unit Load cannot exceed Maximum Unit Load."))
-
-	def validate_department_company(self):
-		if not self.department or not self.company:
-			return
-
-		department_company = frappe.db.get_value("Department", self.department, "company")
-		if department_company != self.company:
-			frappe.throw(
-				_("Department {0} does not belong to Company {1}.").format(
-					frappe.bold(self.department), frappe.bold(self.company)
-				)
-			)
 
 
 @frappe.whitelist()

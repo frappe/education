@@ -22,9 +22,13 @@ from education.education.doctype.fee_plan.fee_plan import (
 	get_billing_error,
 	get_installments,
 )
+from education.education.doctype.student_applicant.pipeline import ADMITTED, APPROVED
 from education.education.doctype.student_batch_name.student_batch_name import (
 	validate_batch_capacity,
 )
+
+STATUS_RUNNING = "Running"
+STATUS_FINISHED = "Finished"
 
 BILLING_NOT_APPLICABLE = "Not Applicable"
 BILLING_PENDING = "Pending"
@@ -60,6 +64,7 @@ class CourseEnrollment(Document):
 		self.ignore_linked_doctypes = ["Subject Registration", "Fee Plan", "Fees"]
 		self.cancel_fee_plan()
 		self.cancel_open_subject_registrations()
+		self.reset_applicant_status()
 
 	def before_update_after_submit(self):
 		self.set_roll_number()
@@ -276,6 +281,14 @@ class CourseEnrollment(Document):
 			alert=True,
 		)
 
+	def reset_applicant_status(self):
+		"""The applicant is no longer admitted once its enrollment is cancelled."""
+		if not self.student_applicant:
+			return
+		applicant = frappe.get_doc("Student Applicant", self.student_applicant)
+		if applicant.application_status == ADMITTED:
+			applicant.set_status(APPROVED, _("Course Enrollment {0} was cancelled.").format(self.name))
+
 	def cancel_fee_plan(self):
 		if not self.fee_plan:
 			return
@@ -435,6 +448,8 @@ class CourseEnrollment(Document):
 				"course": self.course,
 				"name": ("!=", self.name),
 				"docstatus": 1,
+				# a finished year does not block repeating the course
+				"status": ("!=", STATUS_FINISHED),
 			},
 		)
 		if enrollment:
@@ -668,15 +683,27 @@ def get_enrolled_subject_names(student, course, student_batch=None):
 	return [row.get("subject") for row in get_course_subjects(course) if row.get("subject")]
 
 
-@frappe.whitelist()
-def get_allowed_courses(admission_register: str, student: str | None = None):
-	"""Return register courses the student is not yet enrolled in."""
+@frappe.whitelist(methods=["GET", "POST"])
+def get_allowed_courses(
+	admission_register: str, student: str | None = None, course_enrollment: str | None = None
+):
+	"""Return register courses the student is not yet enrolled in.
+
+	Uses the same rule as validate_duplication: only submitted enrollments that are not
+	Finished count, and never the enrollment being edited.
+	"""
 	courses = get_register_courses(admission_register)
 
 	if student and courses:
 		enrolled = frappe.get_all(
 			"Course Enrollment",
-			filters={"student": student, "course": ("in", courses)},
+			filters={
+				"student": student,
+				"course": ("in", courses),
+				"name": ("!=", course_enrollment or ""),
+				"docstatus": 1,
+				"status": ("!=", STATUS_FINISHED),
+			},
 			pluck="course",
 		)
 		courses = [course for course in courses if course not in enrolled]

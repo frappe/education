@@ -492,11 +492,15 @@ def get_student_info():
 	email = frappe.session.user
 	if email == "Administrator":
 		return
-	student_info = frappe.db.get_list(
+	students = frappe.db.get_list(
 		"Student",
 		fields=["*"],
 		filters={"user": email},
-	)[0]
+	)
+	if not students:
+		# applicants sign in to the portal before they become students
+		return
+	student_info = students[0]
 
 	current_program = get_current_enrollment(student_info.name)
 	if current_program:

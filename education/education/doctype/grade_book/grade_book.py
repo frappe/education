@@ -22,7 +22,6 @@ ATTENDANCE_STATUS_MAP = {
 class GradeBook(Document):
 	def validate(self):
 		self.validate_academic_year_and_term()
-		self.validate_company()
 		self.validate_enrollment()
 		self.validate_batch()
 		self.validate_unique()
@@ -44,25 +43,6 @@ class GradeBook(Document):
 					frappe.bold(self.academic_term), frappe.bold(self.academic_year)
 				)
 			)
-
-	def validate_company(self):
-		if not self.company:
-			return
-
-		for doctype, value in (
-			("Course", self.course),
-			("Academic Year", self.academic_year),
-			("Academic Term", self.academic_term),
-			("Student Batch Name", self.student_batch),
-		):
-			if not value:
-				continue
-
-			company = frappe.db.get_value(doctype, value, "company")
-			if company and company != self.company:
-				frappe.throw(
-					_("Company must be the same as that of {0} {1}").format(_(doctype), frappe.bold(value))
-				)
 
 	def validate_enrollment(self):
 		if not self.student or not self.course:

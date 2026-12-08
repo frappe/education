@@ -10,28 +10,29 @@ frappe.ui.form.on('Fees', {
   onload: function (frm) {
     frm.set_query('academic_term', function () {
       return {
-        filters: {
+        filters: education.queries.company(frm.doc.company, {
           academic_year: frm.doc.academic_year,
-        },
+        }),
       }
     })
     frm.set_query('fee_structure', function () {
       return {
-        filters: {
+        filters: education.queries.company(frm.doc.company, {
           academic_year: frm.doc.academic_year,
           program: frm.doc.program,
           docstatus: 1,
-        },
+        }),
       }
     })
     frm.set_query('course_enrollment', function () {
       return {
-        filters: {
+        filters: education.queries.company(frm.doc.company, {
           student: frm.doc.student,
           docstatus: 1,
-        },
+        }),
       }
     })
+    education.queries.setup_company_queries(frm, ['academic_year'])
     frm.set_query('receivable_account', function (doc) {
       return {
         filters: {

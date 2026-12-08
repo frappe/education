@@ -6,15 +6,12 @@ frappe.ui.form.on('Admission Register', {
     if (frm.is_new()) {
       frm.set_value('route', '')
     }
-    if (frm.doc.company) {
-      frm.set_query('course', function () {
-        return {
-          filters: {
-            company: frm.doc.company,
-          },
-        }
-      })
-    }
+    education.queries.setup_company_queries(frm, [
+      'course',
+      'program',
+      'academic_year',
+      'admission_template',
+    ])
     frm.trigger('set_course_filters')
     frm.trigger('setup_stage_actions')
     frm.trigger('set_academic_term_filter')
@@ -24,15 +21,6 @@ frappe.ui.form.on('Admission Register', {
     frm.trigger('set_academic_term_filter')
   },
   company: function (frm) {
-    if (frm.doc.company) {
-      frm.set_query('course', function () {
-        return {
-          filters: {
-            company: frm.doc.company,
-          },
-        }
-      })
-    }
     frm.trigger('set_course_filters')
   },
   course: function (frm) {
@@ -91,12 +79,23 @@ frappe.ui.form.on('Admission Register', {
       frm.call(method).then(() => frm.reload_doc())
     }
 
-    if (frm.doc.status === 'Submitted') {
+    // A Continuing register takes no applications: it opens for enrollment without publishing.
+    if (
+      frm.doc.status === 'Submitted' &&
+      frm.doc.register_type === 'Continuing'
+    ) {
+      frm
+        .add_custom_button(__('Open for Enrollment'), () =>
+          call_and_reload('start_admission')
+        )
+        .addClass('btn-primary')
+    } else if (frm.doc.status === 'Submitted') {
       frm
         .add_custom_button(__('Publish'), () => call_and_reload('publish'))
         .addClass('btn-primary')
     }
 
+    // Close only ends an open admission. To drop an intake that never opened, unpublish and cancel it.
     if (frm.doc.status === 'Published') {
       frm
         .add_custom_button(__('Start Admission'), () =>
@@ -105,15 +104,6 @@ frappe.ui.form.on('Admission Register', {
         .addClass('btn-primary')
 
       frm.add_custom_button(__('Unpublish'), () => call_and_reload('unpublish'))
-
-      frm.add_custom_button(__('Close Admission'), () => {
-        frappe.confirm(
-          __(
-            'Close this admission? Applicants will no longer be able to apply.'
-          ),
-          () => call_and_reload('close_admission')
-        )
-      })
     }
 
     if (frm.doc.status === 'Admission Open') {
@@ -139,9 +129,9 @@ frappe.ui.form.on('Admission Register', {
   set_academic_term_filter(frm) {
     frm.set_query('academic_term', function () {
       return {
-        filters: {
+        filters: education.queries.company(frm.doc.company, {
           academic_year: frm.doc.academic_year,
-        },
+        }),
       }
     })
   },

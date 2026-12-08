@@ -30,7 +30,7 @@ frappe.ui.form.on('Student Applicant', {
           },
         }
       }
-      return {}
+      return { filters: education.queries.company(frm.doc.company) }
     })
 
     frm.set_query('student_batch', function () {
@@ -100,92 +100,8 @@ frappe.ui.form.on('Student Applicant', {
       frm.disable_form()
     }
 
-    const status = frm.doc.application_status
-
-    if (status === 'Applied' || status === 'Rejected') {
-      frm.add_custom_button(
-        __('Approve'),
-        function () {
-          frm.call('approve').then(() => frm.reload_doc())
-        },
-        'Actions'
-      )
-    }
-
-    if (status === 'Applied') {
-      frm.add_custom_button(
-        __('Reject'),
-        function () {
-          frm.call('reject').then(() => frm.reload_doc())
-        },
-        'Actions'
-      )
-    }
-
-    if (
-      (status === 'Approved' && frm.doc.admission_based_on === 'Course') ||
-      (status === 'Approved' && frm.doc.admission_based_on === 'Program')
-    ) {
-      frm
-        .add_custom_button(__('Enroll'), function () {
-          frm.call('enroll_in_course').then((r) => {
-            if (r.message) {
-              frappe.msgprint(
-                __(
-                  'Course Enrollment {0} created and student enrolled in course.',
-                  [
-                    `<a href="/app/course-enrollment/${r.message}">${r.message}</a>`,
-                  ]
-                )
-              )
-            }
-            frm.reload_doc()
-          })
-        })
-        .addClass('btn-primary')
-    }
-
-    // if (status === 'Approved' && frm.doc.admission_based_on === 'Program') {
-    //   frm
-    //     .add_custom_button(__('Enroll in Program'), function () {
-    //       frm.call('enroll_in_program').then((r) => {
-    //         if (r.message) {
-    //           frappe.msgprint(
-    //             __(
-    //               'Program Enrollment {0} created and student enrolled in course.',
-    //               [
-    //                 `<a href="/app/program-enrollment/${r.message}">${r.message}</a>`,
-    //               ],
-    //             ),
-    //           )
-    //         }
-    //         frm.reload_doc()
-    //       })
-    //     })
-    //     .addClass('btn-primary')
-    // }
-
-    // NOTE: SEPARATE ENROLLMENT FOR COURSE AND PROGRAM
-
-    // if (status === 'Approved' && frm.doc.admission_based_on === 'Program') {
-    //   frm
-    //     .add_custom_button(__('Enroll'), function () {
-    //       frm.call('enroll_in_program_and_course').then((r) => {
-    //         if (r.message) {
-    //           frappe.msgprint(
-    //             __(
-    //               'Program Enrollment {0} created and student enrolled in course.',
-    //               [
-    //                 `<a href="/app/-enrollment/${r.message}">${r.message}</a>`,
-    //               ],
-    //             ),
-    //           )
-    //         }
-    //         frm.reload_doc()
-    //       })
-    //     })
-    //     .addClass('btn-primary')
-    // }
+    const actions = new education.ApplicantActions(frm)
+    actions.add_buttons()
   },
 
   admission_register: function (frm) {
@@ -300,3 +216,224 @@ frappe.ui.form.on('Student Applicant', {
     })
   },
 })
+
+frappe.provide('education')
+
+education.ApplicantActions = class ApplicantActions {
+  constructor(frm) {
+    this.frm = frm
+    this.status = frm.doc.application_status
+  }
+
+  add_buttons() {
+    if (!frappe.model.can_write('Student Applicant')) return
+
+    // Applied only starts the review; decisions are made during review.
+    const in_review = ['Under Review', 'Interview', 'Waitlisted']
+    const onload = this.frm.doc.__onload || {}
+
+    if (this.status === 'Draft') {
+      this.primary(__('Submit Application'), () =>
+        this.call('submit_application')
+      )
+    }
+    if (this.status === 'Applied') {
+      this.primary(__('Start Review'), () => this.call('start_review'))
+    }
+    if (['Applied', ...in_review].includes(this.status)) {
+      this.action(__('Schedule Interview'), () => this.schedule_interview())
+    }
+    if (in_review.includes(this.status)) {
+      this.add_decision_buttons(onload)
+    }
+    if (this.status === 'Offered') {
+      this.action(__('Accept Offer for Applicant'), () => this.approve())
+    }
+    if ([...in_review, 'Offered', 'Approved'].includes(this.status)) {
+      this.action(__('Reject'), () => this.ask_reason('reject', __('Reject')))
+    }
+    if (['Rejected', 'Declined'].includes(this.status)) {
+      this.action(__('Reopen'), () => this.call('reopen'))
+    }
+    if (this.status === 'Approved') {
+      this.primary(__('Enroll'), () => this.enroll())
+    }
+    if ((this.frm.doc.documents || []).some((row) => row.file)) {
+      this.action(__('Review Documents'), () => this.review_documents())
+    }
+  }
+
+  add_decision_buttons(onload) {
+    if (this.status === 'Waitlisted') {
+      this.action(__('Resume Review'), () => this.call('start_review'))
+    } else {
+      this.action(__('Waitlist'), () =>
+        this.ask_reason('waitlist', __('Waitlist'))
+      )
+    }
+
+    // Approve / Make Offer appear only when nothing blocks them; otherwise say what is left.
+    const blockers = onload.admission_blockers || []
+    if (blockers.length) {
+      const items = blockers.map(
+        (text) => `<li>${frappe.utils.escape_html(text)}</li>`
+      )
+      this.frm.dashboard.set_headline_alert(
+        `${__(
+          'Before you can approve this application:'
+        )}<ul class="mb-0">${items.join('')}</ul>`,
+        'yellow'
+      )
+    } else if (onload.uses_offer) {
+      this.action(__('Make Offer'), () => this.make_offer())
+    } else {
+      this.action(__('Approve'), () => this.approve())
+    }
+  }
+
+  primary(label, handler) {
+    this.frm.add_custom_button(label, handler).addClass('btn-primary')
+  }
+
+  action(label, handler) {
+    this.frm.add_custom_button(label, handler, __('Actions'))
+  }
+
+  // Always send a dict: with no args, Frappe passes None as the first argument.
+  call(method, args = {}) {
+    return this.frm.call(method, args).then((r) => {
+      this.frm.reload_doc()
+      return r
+    })
+  }
+
+  ask_reason(method, title) {
+    frappe.prompt(
+      [{ fieldname: 'reason', fieldtype: 'Small Text', label: __('Reason') }],
+      (values) => this.call(method, { reason: values.reason }),
+      title,
+      title
+    )
+  }
+
+  eligibility_fields() {
+    if (this.frm.doc.eligibility_status !== 'Not Eligible') return []
+    return [
+      {
+        fieldtype: 'HTML',
+        options: `<p class="text-danger">${frappe.utils.escape_html(
+          this.frm.doc.eligibility_notes || ''
+        )}</p>`,
+      },
+      {
+        fieldname: 'ignore_eligibility',
+        fieldtype: 'Check',
+        label: __('Ignore eligibility (Education Manager only)'),
+      },
+    ]
+  }
+
+  make_offer() {
+    frappe.prompt(
+      [
+        {
+          fieldname: 'offer_expiry_date',
+          fieldtype: 'Date',
+          label: __('Offer Expiry Date'),
+          description: __(
+            'Leave empty to use the validity of the Admission Template.'
+          ),
+        },
+        ...this.eligibility_fields(),
+      ],
+      (values) => this.call('make_offer', values),
+      __('Make Offer'),
+      __('Make Offer')
+    )
+  }
+
+  approve() {
+    const fields = this.eligibility_fields()
+    if (!fields.length) {
+      this.call('approve')
+      return
+    }
+    frappe.prompt(
+      fields,
+      (values) => this.call('approve', values),
+      __('Approve'),
+      __('Approve')
+    )
+  }
+
+  enroll() {
+    this.frm.call('enroll_in_course').then((r) => {
+      if (r.message) {
+        frappe.msgprint(
+          __('Course Enrollment {0} created and student enrolled in course.', [
+            frappe.utils.get_form_link('Course Enrollment', r.message, true),
+          ])
+        )
+      }
+      this.frm.reload_doc()
+    })
+  }
+
+  schedule_interview() {
+    frappe.new_doc('Admission Interview', {
+      student_applicant: this.frm.doc.name,
+    })
+  }
+
+  review_documents() {
+    const rows = (this.frm.doc.documents || []).filter((row) => row.file)
+    const dialog = new frappe.ui.Dialog({
+      title: __('Review Documents'),
+      size: 'large',
+      fields: rows.map((row) => ({
+        fieldname: row.name,
+        fieldtype: 'Select',
+        label: `${row.document_type} (${__(row.status)})`,
+        options: ['', 'Verified', 'Rejected'],
+        description: `<a href="${encodeURI(row.file)}" target="_blank">${__(
+          'Open file'
+        )}</a>`,
+      })),
+      primary_action_label: __('Save'),
+      primary_action: async (values) => {
+        for (const row of rows) {
+          if (!values[row.name]) continue
+          let remarks = null
+          if (values[row.name] === 'Rejected') {
+            remarks = await this.ask_remarks(row.document_type)
+          }
+          await this.frm.call('verify_document', {
+            row_name: row.name,
+            status: values[row.name],
+            remarks: remarks,
+          })
+        }
+        dialog.hide()
+        this.frm.reload_doc()
+      },
+    })
+    dialog.show()
+  }
+
+  ask_remarks(document_type) {
+    return new Promise((resolve) => {
+      frappe.prompt(
+        [
+          {
+            fieldname: 'remarks',
+            fieldtype: 'Small Text',
+            label: __('Remarks'),
+            reqd: 1,
+          },
+        ],
+        (values) => resolve(values.remarks),
+        __('Why is {0} rejected?', [document_type])
+      )
+    })
+  }
+}

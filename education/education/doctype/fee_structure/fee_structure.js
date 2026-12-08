@@ -10,11 +10,18 @@ frappe.ui.form.on('Fee Structure', {
   onload: function (frm) {
     frm.set_query('academic_term', function () {
       return {
-        filters: {
+        filters: education.queries.company(frm.doc.company, {
           academic_year: frm.doc.academic_year,
-        },
+        }),
       }
     })
+
+    education.queries.setup_company_queries(frm, [
+      'program',
+      'academic_year',
+      'campus',
+      'department',
+    ])
 
     frm.set_query('receivable_account', function (doc) {
       return {
