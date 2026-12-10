@@ -2,7 +2,7 @@ name: Pre-build assets
 
 on:
   push:
-    branches: [develop, version-16]
+    branches: [develop, version-16, version-16-hotfix]
 
 jobs:
   assets:
