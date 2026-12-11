@@ -8,7 +8,7 @@
  "field_order": [
   "program",
   "abbreviation",
-  "program_level",
+  "qualification_level",
   "department",
   "minimum_unit_load",
   "maximum_unit_load"
@@ -30,12 +30,12 @@
    "label": "Abbreviation"
   },
   {
-   "fetch_from": "program.program_level",
-   "fieldname": "program_level",
+   "fetch_from": "program.qualification_level",
+   "fieldname": "qualification_level",
    "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "Program Level",
-   "options": "Program Level"
+   "label": "Qualification Level",
+   "options": "Qualification Level"
   },
   {
    "fetch_from": "program.department",
@@ -64,7 +64,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-05-12 16:01:12.530778",
+ "modified": "2026-12-11 16:10:12.542032",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Ceremony Program",

@@ -22,6 +22,9 @@ class TestProgram(ProfileTestCase):
 		self.assertEqual(first.name, "BSc Computer Science - _TC")
 		self.assertEqual(second.name, "BSc Computer Science - _TC1")
 
+	def test_qualification_level_is_required(self):
+		self.assertRaises(frappe.MandatoryError, make_program, qualification_level=None)
+
 	def test_company_comes_from_the_user_default(self):
 		make_user("program-default@example.com", ["Academics User"])
 		# stored under "company", as ERPNext session defaults do
