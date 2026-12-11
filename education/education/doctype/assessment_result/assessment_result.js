@@ -71,8 +71,7 @@ frappe.ui.form.on('Assessment Result', {
     })
 
     if (labels.length && maximum_scores.length && scores.length) {
-      frm.dashboard.chart_area.empty().removeClass('hidden')
-      new frappe.Chart('.form-graph', {
+      frm.dashboard.render_graph({
         title: 'Assessment Results',
         data: {
           labels: labels,
