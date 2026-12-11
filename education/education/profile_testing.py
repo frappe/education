@@ -1,7 +1,7 @@
 # Copyright (c) 2026, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
 
-"""Test helpers for the Institution Profile, Institution Settings and Program."""
+"""Test helpers for the Institution Profile, Institution Settings, Program and its levels."""
 
 import frappe
 from frappe.tests import IntegrationTestCase
@@ -10,6 +10,7 @@ from education.education.profile import clear_profile_cache, get_institution_typ
 
 COMPANY = "_Test Company"
 OTHER_COMPANY = "_Test Company 1"
+QUALIFICATION_LEVEL = "Profile Test Bachelor"
 
 SITE_VALUES = {
 	"institution_type": "University",
@@ -37,6 +38,8 @@ class ProfileTestCase(IntegrationTestCase):
 		super().setUp()
 		ensure_company(OTHER_COMPANY, "_TC1")
 		set_institution_profile()
+		# made here, because the users that tests switch to may only read levels
+		make_qualification_level()
 
 	def tearDown(self):
 		# tests switch users; the next test starts as Administrator
@@ -67,8 +70,17 @@ def forget_institution_profile():
 
 
 def make_program(program_name="Test Program", company=COMPANY, **values):
+	values.setdefault("qualification_level", QUALIFICATION_LEVEL)
 	return frappe.get_doc(
 		{"doctype": "Program", "program_name": program_name, "company": company, **values}
+	).insert()
+
+
+def make_qualification_level(name=QUALIFICATION_LEVEL, sequence=6):
+	if frappe.db.exists("Qualification Level", name):
+		return frappe.get_doc("Qualification Level", name)
+	return frappe.get_doc(
+		{"doctype": "Qualification Level", "qualification_level_name": name, "sequence": sequence}
 	).insert()
 
 

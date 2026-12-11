@@ -11,6 +11,7 @@
   "program_name",
   "department",
   "area_of_study",
+  "qualification_level",
   "column_break_identity",
   "company",
   "rule_overrides_section",
@@ -40,6 +41,15 @@
    "fieldtype": "Link",
    "label": "Area of Study",
    "options": "Area of Study"
+  },
+  {
+   "fieldname": "qualification_level",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Qualification Level",
+   "options": "Qualification Level",
+   "reqd": 1
   },
   {
    "fieldname": "column_break_identity",
@@ -97,7 +107,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-11 13:57:16.157251",
+ "modified": "2026-12-11 16:09:41.598118",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Program",
