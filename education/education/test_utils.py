@@ -288,3 +288,24 @@ def get_defaults(company_name="_Test Company"):
 		limit=1,
 	)[0]
 	return defaults
+
+
+def make_program_and_linked_courses(program_name, course_name_list):
+	"""Legacy helper of the old model, kept for the old Fees and Student tests."""
+	from education.education.doctype.course.test_course import make_course
+
+	if not frappe.db.exists("Program", program_name):
+		frappe.get_doc(
+			{
+				"doctype": "Program",
+				"program_name": program_name,
+				"program_code": program_name,
+				"description": "_test description",
+				"is_featured": True,
+			}
+		).insert()
+	program = frappe.get_doc("Program", program_name)
+	for course in [make_course(course_name) for course_name in course_name_list]:
+		program.append("courses", {"course": course, "required": 1})
+	program.save()
+	return program

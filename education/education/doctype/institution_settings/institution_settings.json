@@ -1,0 +1,143 @@
+{
+ "actions": [],
+ "autoname": "field:company",
+ "creation": "2026-12-11 13:57:14.074412",
+ "description": "Rules of one Company that differ from the Institution Profile.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "registration_section",
+  "registration_mode",
+  "column_break_registration",
+  "first_period_lapse_rule",
+  "attendance_section",
+  "attendance_mode",
+  "exam_eligibility_section",
+  "override_exam_eligibility",
+  "column_break_exam",
+  "exam_min_attendance",
+  "exam_requires_fee_clearance"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "description": "Leave blank to use the Institution Profile.",
+   "fieldname": "registration_section",
+   "fieldtype": "Section Break",
+   "label": "Registration"
+  },
+  {
+   "fieldname": "registration_mode",
+   "fieldtype": "Select",
+   "label": "Registration Mode",
+   "options": "\nAutomatic\nStaff\nSelf-registration"
+  },
+  {
+   "fieldname": "column_break_registration",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "first_period_lapse_rule",
+   "fieldtype": "Select",
+   "label": "First Period Lapse Rule",
+   "options": "\nLapse and release to waitlist\nAllow late registration"
+  },
+  {
+   "description": "Leave blank to use the Institution Profile.",
+   "fieldname": "attendance_section",
+   "fieldtype": "Section Break",
+   "label": "Attendance"
+  },
+  {
+   "fieldname": "attendance_mode",
+   "fieldtype": "Select",
+   "label": "Attendance Mode",
+   "options": "\nDaily register\nPer-lesson\nPer-session with exam threshold\nPractical hours"
+  },
+  {
+   "fieldname": "exam_eligibility_section",
+   "fieldtype": "Section Break",
+   "label": "Exam Eligibility"
+  },
+  {
+   "default": "0",
+   "fieldname": "override_exam_eligibility",
+   "fieldtype": "Check",
+   "label": "Override Exam Eligibility"
+  },
+  {
+   "fieldname": "column_break_exam",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "override_exam_eligibility",
+   "fieldname": "exam_min_attendance",
+   "fieldtype": "Percent",
+   "label": "Minimum Attendance"
+  },
+  {
+   "default": "0",
+   "depends_on": "override_exam_eligibility",
+   "fieldname": "exam_requires_fee_clearance",
+   "fieldtype": "Check",
+   "label": "Requires Fee Clearance"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-11 15:12:47.218364",
+ "modified_by": "Administrator",
+ "module": "Education",
+ "name": "Institution Settings",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Education Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Academics User",
+   "share": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

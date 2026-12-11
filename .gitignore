@@ -13,4 +13,4 @@ education/www/student-portal.html
 ./node_modules
 .vscode
 docs/
-frappe-education-competitive-reference.yaml
+CLAUDE.md

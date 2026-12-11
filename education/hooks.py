@@ -82,6 +82,28 @@ default_roles = [
 
 accounting_dimension_doctypes = ["Fees", "Fee Schedule", "Fee Structure", "Fee Term"]
 
+# Institution rules
+# ------------------
+
+# Engine names by setting fieldname. Other apps add engines under the same keys.
+education_engines = {
+	"assessment_engine": ["Marks", "GPA", "CWA", "Competency-Rubric", "Competent-NYC"],
+	"billing_basis": [
+		"Flat per period",
+		"Per credit",
+		"Per unit / module",
+		"Recurring",
+		"Per attendance day",
+		"Per session attended",
+		"Per faculty session",
+		"One-off",
+	],
+}
+
+# The institution type is locked once any of these doctypes has a record.
+# Later items add their academic records, such as Program Enrollment.
+education_academic_record_doctypes = ["Program"]
+
 global_search_doctypes = {
 	"Education": [
 		{"doctype": "Article", "index": 1},

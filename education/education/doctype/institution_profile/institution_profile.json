@@ -1,0 +1,222 @@
+{
+ "actions": [],
+ "creation": "2026-12-11 13:57:12.915508",
+ "description": "How the institutions on this site run. Companies override selected rules in Institution Settings, and Programs in their Rule Overrides.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "institution_section",
+  "institution_type",
+  "academic_structure_section",
+  "period_type",
+  "cohort_key",
+  "column_break_structure",
+  "class_groups",
+  "guardian_mode",
+  "registration_section",
+  "registration_mode",
+  "column_break_registration",
+  "first_period_lapse_rule",
+  "assessment_fees_section",
+  "assessment_engine",
+  "column_break_assessment",
+  "billing_basis",
+  "timetable_attendance_section",
+  "timetable_mode",
+  "column_break_timetable",
+  "attendance_mode",
+  "exam_eligibility_section",
+  "exam_min_attendance",
+  "column_break_exam",
+  "exam_requires_fee_clearance"
+ ],
+ "fields": [
+  {
+   "fieldname": "institution_section",
+   "fieldtype": "Section Break",
+   "label": "Institution"
+  },
+  {
+   "description": "Sets presets and labels for every Company on this site. It cannot change once academic records exist.",
+   "fieldname": "institution_type",
+   "fieldtype": "Select",
+   "label": "Institution Type",
+   "options": "\nK-12\nCollege\nUniversity\nTVET",
+   "reqd": 1
+  },
+  {
+   "fieldname": "academic_structure_section",
+   "fieldtype": "Section Break",
+   "label": "Academic Structure"
+  },
+  {
+   "fieldname": "period_type",
+   "fieldtype": "Select",
+   "label": "Default Period Type",
+   "options": "Term\nSemester\nTrimester\nQuarter\nModule\nRolling",
+   "reqd": 1
+  },
+  {
+   "default": "Intake",
+   "description": "What groups students of one Program into a Cohort, besides the Program.",
+   "fieldname": "cohort_key",
+   "fieldtype": "Select",
+   "label": "Cohort Key",
+   "options": "Intake\nAdmission Round\nAcademic Year",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_structure",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "class_groups",
+   "fieldtype": "Select",
+   "label": "Class Groups",
+   "options": "Required\nOptional\nOff",
+   "reqd": 1
+  },
+  {
+   "fieldname": "guardian_mode",
+   "fieldtype": "Select",
+   "label": "Guardians",
+   "options": "Required\nOptional\nNone",
+   "reqd": 1
+  },
+  {
+   "fieldname": "registration_section",
+   "fieldtype": "Section Break",
+   "label": "Registration"
+  },
+  {
+   "fieldname": "registration_mode",
+   "fieldtype": "Select",
+   "label": "Default Registration Mode",
+   "options": "Automatic\nStaff\nSelf-registration",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_registration",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "What happens when a new student does not register for the first period by the deadline.",
+   "fieldname": "first_period_lapse_rule",
+   "fieldtype": "Select",
+   "label": "First Period Lapse Rule",
+   "options": "Lapse and release to waitlist\nAllow late registration",
+   "reqd": 1
+  },
+  {
+   "fieldname": "assessment_fees_section",
+   "fieldtype": "Section Break",
+   "label": "Assessment and Fees"
+  },
+  {
+   "fieldname": "assessment_engine",
+   "fieldtype": "Autocomplete",
+   "label": "Default Assessment Engine",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_assessment",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "billing_basis",
+   "fieldtype": "Autocomplete",
+   "label": "Default Billing Basis",
+   "reqd": 1
+  },
+  {
+   "fieldname": "timetable_attendance_section",
+   "fieldtype": "Section Break",
+   "label": "Timetable and Attendance"
+  },
+  {
+   "fieldname": "timetable_mode",
+   "fieldtype": "Select",
+   "label": "Timetable Mode",
+   "options": "Class-fixed\nSection-based\nSession/Practical",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_timetable",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "attendance_mode",
+   "fieldtype": "Select",
+   "label": "Default Attendance Mode",
+   "options": "Daily register\nPer-lesson\nPer-session with exam threshold\nPractical hours",
+   "reqd": 1
+  },
+  {
+   "fieldname": "exam_eligibility_section",
+   "fieldtype": "Section Break",
+   "label": "Exam Eligibility"
+  },
+  {
+   "description": "Attendance a student needs to sit exams. Leave blank for no minimum.",
+   "fieldname": "exam_min_attendance",
+   "fieldtype": "Percent",
+   "label": "Minimum Attendance"
+  },
+  {
+   "fieldname": "column_break_exam",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "exam_requires_fee_clearance",
+   "fieldtype": "Check",
+   "label": "Requires Fee Clearance"
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-11 15:12:46.903517",
+ "modified_by": "Administrator",
+ "module": "Education",
+ "name": "Institution Profile",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Education Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Academics User",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Faculty",
+   "share": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

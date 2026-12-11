@@ -1,7 +1,8 @@
 # Copyright (c) 2026, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
 
-"""An Education record may only link to records of its own company.
+"""An Education record may only link to records of its own company, and a new
+top-level record takes the user's company.
 
 A linked record without a company is shared, so it fits every company. Forms apply the
 same rule to their link searches with `education.queries.company` (public/js/queries.js).
@@ -23,6 +24,21 @@ def validate_company_links(doc, method=None):
 	if frappe.flags.in_install or frappe.flags.in_patch or frappe.flags.in_migrate:
 		return
 	CompanyLinkCheck(doc).run()
+
+
+def set_default_company(doc):
+	"""Fill a blank Company from the user's default, or the only Company the user may use.
+
+	For top-level records. Shared masters must not call this.
+	"""
+	if doc.company:
+		return
+	company = frappe.defaults.get_user_default("Company")
+	if not company:
+		permitted = frappe.get_list("Company", pluck="name", limit=2)
+		company = permitted[0] if len(permitted) == 1 else None
+	if company:
+		doc.company = company
 
 
 class CompanyLinkCheck:
