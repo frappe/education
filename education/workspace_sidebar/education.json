@@ -593,6 +593,28 @@
    "type": "Link"
   },
   {
+   "child": 1,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Institution Profile",
+   "link_to": "Institution Profile",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Institution Settings",
+   "link_to": "Institution Settings",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
    "child": 0,
    "collapsible": 1,
    "icon": "setting-gear",
@@ -715,7 +737,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-07 15:13:07.230356",
+ "modified": "2026-12-11 14:04:37.338096",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Education",

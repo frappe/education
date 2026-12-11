@@ -1,55 +1,40 @@
-# Copyright (c) 2015, Frappe Technologies and contributors
+# Copyright (c) 2026, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
 
-
 import frappe
-from frappe import _
-from frappe.desk.reportview import get_match_cond
 from frappe.model.document import Document
+
+from education.education.company import set_default_company
+from education.education.profile import PROGRAM_KEYS, clear_profile_cache
+from education.engines.registry import get_engine_options, validate_engine_fields
 
 
 class Program(Document):
+	def onload(self):
+		self.set_onload("engine_options", get_engine_options())
+
+	def before_insert(self):
+		set_default_company(self)
+
+	def autoname(self):
+		# Companies may run programs with the same name, as with ERPNext cost centers.
+		# Without a Company the mandatory check stops the insert.
+		name = self.program_name.strip()
+		abbr = self.company and frappe.get_cached_value("Company", self.company, "abbr")
+		self.name = f"{name} - {abbr}" if abbr else name
+
 	def validate(self):
-		self.validate_unit_load()
+		validate_engine_fields(self)
 
-	def validate_unit_load(self):
-		if (
-			self.minimum_unit_load
-			and self.maximum_unit_load
-			and self.minimum_unit_load > self.maximum_unit_load
-		):
-			frappe.throw(_("Minimum Unit Load cannot exceed Maximum Unit Load."))
+	def on_update(self):
+		clear_profile_cache()
 
+	def on_trash(self):
+		clear_profile_cache()
 
-@frappe.whitelist()
-@frappe.validate_and_sanitize_search_inputs
-def get_program_courses(
-	doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict | None
-):
-	filters = filters or {}
-	if not filters.get("program"):
-		frappe.msgprint(_("Please select a Program first."))
-		return []
+	def after_rename(self, old, new, merge=False):
+		clear_profile_cache()
 
-	doctype = "Course"
-	query = (
-		"""select name, course_name from `tabCourse`
-        where program = %(program)s and name like %(txt)s """
-		+ get_match_cond(doctype)
-		+ """
-        order by
-            if(locate(%(_txt)s, name), locate(%(_txt)s, name), 99999),
-            course_name asc,
-            name asc
-        limit %(start)s, %(page_len)s"""
-	)
-	return frappe.db.sql(
-		query,
-		{
-			"txt": "%{0}%".format(txt),
-			"_txt": txt.replace("%", ""),
-			"program": filters["program"],
-			"start": start,
-			"page_len": page_len,
-		},
-	)
+	def get_overrides(self) -> dict:
+		"""The rules this Program overrides. Blank fields are not overrides."""
+		return {key: self.get(key) for key in PROGRAM_KEYS if self.get(key)}

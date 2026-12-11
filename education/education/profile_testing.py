@@ -1,0 +1,105 @@
+# Copyright (c) 2026, Frappe Technologies Pvt. Ltd. and contributors
+# For license information, please see license.txt
+
+"""Test helpers for the Institution Profile, Institution Settings and Program."""
+
+import frappe
+from frappe.tests import IntegrationTestCase
+
+from education.education.profile import clear_profile_cache, get_institution_type
+
+COMPANY = "_Test Company"
+OTHER_COMPANY = "_Test Company 1"
+
+SITE_VALUES = {
+	"institution_type": "University",
+	"period_type": "Semester",
+	"cohort_key": "Intake",
+	"class_groups": "Optional",
+	"guardian_mode": "Optional",
+	"registration_mode": "Self-registration",
+	"first_period_lapse_rule": "Allow late registration",
+	"assessment_engine": "GPA",
+	"billing_basis": "Per credit",
+	"timetable_mode": "Section-based",
+	"attendance_mode": "Per-session with exam threshold",
+	"exam_min_attendance": 75,
+	"exam_requires_fee_clearance": 1,
+}
+
+PROFILE_DOCTYPES = ("Institution Profile", "Institution Settings", "Program")
+
+
+class ProfileTestCase(IntegrationTestCase):
+	"""Starts each test from the SITE_VALUES profile and rolls back after it."""
+
+	def setUp(self):
+		super().setUp()
+		ensure_company(OTHER_COMPANY, "_TC1")
+		set_institution_profile()
+
+	def tearDown(self):
+		# tests switch users; the next test starts as Administrator
+		frappe.set_user("Administrator")  # nosemgrep
+		frappe.db.rollback()
+		# rollback leaves cached documents behind
+		for doctype in PROFILE_DOCTYPES:
+			frappe.clear_document_cache(doctype)
+		clear_profile_cache()
+		super().tearDown()
+
+
+def set_institution_profile(**values):
+	doc = frappe.get_doc("Institution Profile")
+	# keep a saved type, so tests run on sites where the type is already locked
+	if saved_type := get_institution_type():
+		values.setdefault("institution_type", saved_type)
+	doc.update({**SITE_VALUES, **values})
+	doc.save()
+	return doc
+
+
+def forget_institution_profile():
+	"""Make the Institution Profile look never saved, until the test rolls back."""
+	frappe.db.delete("Singles", {"doctype": "Institution Profile"})
+	frappe.clear_document_cache("Institution Profile")
+	clear_profile_cache()
+
+
+def make_program(program_name="Test Program", company=COMPANY, **values):
+	return frappe.get_doc(
+		{"doctype": "Program", "program_name": program_name, "company": company, **values}
+	).insert()
+
+
+def make_institution_settings(company=COMPANY, **values):
+	return frappe.get_doc({"doctype": "Institution Settings", "company": company, **values}).insert()
+
+
+def make_user(email, roles=(), company=None):
+	"""A desk user with the given roles, limited to one Company when one is given."""
+	user = frappe.get_doc(
+		{"doctype": "User", "email": email, "first_name": "Profile Test", "send_welcome_email": 0}
+	).insert()
+	user.add_roles(*roles)
+	if company:
+		frappe.get_doc(
+			{"doctype": "User Permission", "user": email, "allow": "Company", "for_value": company}
+		).insert()
+	return user
+
+
+def ensure_company(company, abbr):
+	if frappe.db.exists("Company", company):
+		return
+	template = frappe.get_doc("Company", COMPANY)
+	frappe.get_doc(
+		{
+			"doctype": "Company",
+			"company_name": company,
+			"abbr": abbr,
+			"default_currency": template.default_currency,
+			"country": template.country,
+			"chart_of_accounts": "Standard",
+		}
+	).insert()
