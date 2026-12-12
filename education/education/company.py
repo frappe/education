@@ -1,11 +1,20 @@
 # Copyright (c) 2026, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
 
-"""An Education record may only link to records of its own company, and a new
-top-level record takes the user's company.
+"""Company rules for records of several institutions on one site.
 
-A linked record without a company is shared, so it fits every company. Forms apply the
-same rule to their link searches with `education.queries.company` (public/js/queries.js).
+Every institution is a Company. A record either belongs to one Company or, with a blank
+Company, is shared by all of them:
+
+- Company records (Company is mandatory) take the user's Company, or the Company of their
+  parent through `fetch_from: <parent>.company` on a read-only Company field.
+- A shared master (Company is optional) stays blank while it links only shared or site-wide
+  records. A new one that links records of a Company takes that Company.
+- A record may only link records of its own Company, or shared ones. A shared record may
+  only link shared ones. The Company never changes once saved (set_only_once).
+
+Forms apply the same rule to their link searches with `education.queries.company`
+(public/js/queries.js); server code uses `company_filters`.
 """
 
 from collections import defaultdict
@@ -26,19 +35,52 @@ def validate_company_links(doc, method=None):
 	CompanyLinkCheck(doc).run()
 
 
-def set_default_company(doc):
-	"""Fill a blank Company from the user's default, or the only Company the user may use.
+def set_company(doc):
+	"""Fill a blank Company on a new record. Call it first in `before_insert`.
 
-	For top-level records. Shared masters must not call this.
+	Records with a parent need not call it: Frappe fills their Company from the parent
+	before `before_insert` runs.
 	"""
-	if doc.company:
+	if doc.get("company"):
 		return
+	df = doc.meta.get_field("company")
+	if df.fetch_from:
+		return
+	doc.company = get_user_company() if df.reqd else get_company_of_links(doc)
+
+
+def get_user_company():
+	"""The user's default Company, or the only Company the user may use."""
 	company = frappe.defaults.get_user_default("Company")
-	if not company:
-		permitted = frappe.get_list("Company", pluck="name", limit=2)
-		company = permitted[0] if len(permitted) == 1 else None
 	if company:
-		doc.company = company
+		return company
+	permitted = frappe.get_list("Company", pluck="name", limit=2)
+	return permitted[0] if len(permitted) == 1 else None
+
+
+def get_company_of_links(doc):
+	"""The Company of the records a shared master links, when they all have the same one.
+
+	Links to several Companies are left to the link check to reject.
+	"""
+	links = CompanyLinkCheck(doc).get_links()
+	companies = {company for company in get_linked_companies(links).values() if company}
+	return companies.pop() if len(companies) == 1 else None
+
+
+def company_filters(company, filters=None):
+	"""Filters for records of the Company and shared records, as in education.queries.company."""
+	filters = dict(filters or {})
+	if company:
+		filters["company"] = ["in", [company, ""]]
+	return filters
+
+
+def get_branding(company):
+	"""Logo, letter head and email sender of a Company, for prints, emails and portals."""
+	logo, letter_head = frappe.get_cached_value("Company", company, ["company_logo", "default_letter_head"])
+	email_account = frappe.db.get_value("Institution Settings", company, "email_account")
+	return frappe._dict(logo=logo, letter_head=letter_head, email_account=email_account)
 
 
 def append_company_abbr(name, company):
@@ -64,31 +106,47 @@ class CompanyLinkCheck:
 				self.throw(link, linked_company)
 
 	def get_links(self):
-		"""Every filled link to a company record, with the company it must belong to.
-		Rows without a company, on a parent without one, are not checked."""
+		"""Every filled link to a Company record, with the Company it must belong to.
+		A Company of "" means the link must be shared too."""
 		doc = self.doc
-		links = list(get_row_links(doc, doc.get("company")))
+		company = get_required_company(doc)
+		links = list(get_row_links(doc, company))
 		for table in doc.meta.get_table_fields():
 			for row in doc.get(table.fieldname) or []:
 				# a child row with its own company, such as a Fee Category Default, uses that
-				company = row.get("company") or doc.get("company")
-				links.extend(get_row_links(row, company, table))
+				links.extend(get_row_links(row, row.get("company") or company, table))
 		return links
 
 	def throw(self, link, linked_company):
-		message = _("{0} {1} belongs to Company {2}, not to Company {3}.").format(
-			_(link.df.label),
-			frappe.bold(link.value),
-			frappe.bold(linked_company),
-			frappe.bold(link.company),
-		)
+		label, value = _(link.df.label), frappe.bold(link.value)
+		if link.company:
+			message = _("{0} {1} belongs to Company {2}, not to Company {3}.").format(
+				label, value, frappe.bold(linked_company), frappe.bold(link.company)
+			)
+		else:
+			message = _(
+				"{0} {1} belongs to Company {2}. A record shared by all Companies may only link shared records."
+			).format(label, value, frappe.bold(linked_company))
 		if link.table:
 			message = _("Row {0} of {1}: {2}").format(link.row.idx, _(link.table.label), message)
 		frappe.throw(message, title=_("Wrong Company"))
 
 
+def get_required_company(doc):
+	"""The Company that the links of a record must belong to: its own Company, "" for a shared
+	record, or None when there is nothing to check.
+
+	Records without a Company field are not checked, nor a blank mandatory Company, which the
+	mandatory check stops."""
+	if not has_company_field(doc.doctype):
+		return None
+	if doc.company:
+		return doc.company
+	return None if doc.meta.get_field("company").reqd else ""
+
+
 def get_row_links(row, company, table=None):
-	if not company:
+	if company is None:
 		return
 	for df in get_company_link_fields(row.doctype):
 		value = row.get(df.fieldname)

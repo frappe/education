@@ -3,7 +3,7 @@
 
 from frappe.model.document import Document
 
-from education.education.company import append_company_abbr, set_default_company
+from education.education.company import append_company_abbr, set_company
 from education.education.profile import PROGRAM_KEYS, clear_profile_cache
 from education.engines.registry import get_engine_options, validate_engine_fields
 
@@ -13,7 +13,7 @@ class Program(Document):
 		self.set_onload("engine_options", get_engine_options())
 
 	def before_insert(self):
-		set_default_company(self)
+		set_company(self)
 
 	def autoname(self):
 		# Companies may run programs with the same name
