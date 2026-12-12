@@ -41,6 +41,16 @@ def set_default_company(doc):
 		doc.company = company
 
 
+def append_company_abbr(name, company):
+	"""A record name unique across Companies, as with ERPNext cost centers: "2026/27 - UON".
+
+	Without a Company the name stays as it is; the mandatory check then stops the insert.
+	"""
+	name = name.strip()
+	abbr = company and frappe.get_cached_value("Company", company, "abbr")
+	return f"{name} - {abbr}" if abbr else name
+
+
 class CompanyLinkCheck:
 	def __init__(self, doc):
 		self.doc = doc

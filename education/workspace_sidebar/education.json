@@ -232,8 +232,19 @@
    "collapsible": 1,
    "indent": 0,
    "keep_closed": 0,
-   "label": "Academic Term",
-   "link_to": "Academic Term",
+   "label": "Academic Period",
+   "link_to": "Academic Period",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Intake",
+   "link_to": "Intake",
    "link_type": "DocType",
    "show_arrow": 0,
    "type": "Link"
@@ -759,7 +770,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-11 16:10:48.558362",
+ "modified": "2026-12-12 11:16:18.074024",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Education",

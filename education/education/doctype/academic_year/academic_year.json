@@ -1,25 +1,45 @@
 {
  "actions": [],
  "allow_import": 1,
- "autoname": "field:academic_year_name",
+ "allow_rename": 1,
+ "autoname": "",
  "creation": "2026-08-12 20:54:23.644919",
+ "description": "A Company's academic year. It may run any dates, such as September to August.",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "academic_year_name",
-  "year_start_date",
-  "year_end_date",
-  "column_break_rdav",
-  "company",
-  "connections_tab"
+  "start_date",
+  "end_date",
+  "column_break_company",
+  "company"
  ],
  "fields": [
   {
+   "description": "Such as 2026/27. Other Companies may use the same name.",
    "fieldname": "academic_year_name",
    "fieldtype": "Data",
+   "in_list_view": 1,
    "label": "Academic Year Name",
-   "reqd": 1,
-   "unique": 1
+   "reqd": 1
+  },
+  {
+   "fieldname": "start_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Start Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "end_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "End Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_company",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "company",
@@ -28,87 +48,28 @@
    "in_standard_filter": 1,
    "label": "Company",
    "options": "Company",
-   "reqd": 1
-  },
-  {
-   "allow_in_quick_entry": 1,
-   "fieldname": "year_start_date",
-   "fieldtype": "Date",
-   "in_list_view": 1,
-   "label": "Year Start Date",
-   "reqd": 1
-  },
-  {
-   "allow_in_quick_entry": 1,
-   "fieldname": "year_end_date",
-   "fieldtype": "Date",
-   "in_list_view": 1,
-   "label": "Year End Date",
-   "reqd": 1
-  },
-  {
-   "fieldname": "connections_tab",
-   "fieldtype": "Tab Break",
-   "label": "Connections",
-   "show_dashboard": 1
-  },
-  {
-   "fieldname": "column_break_rdav",
-   "fieldtype": "Column Break"
+   "remember_last_selected_value": 1,
+   "reqd": 1,
+   "set_only_once": 1
   }
  ],
  "links": [
   {
-   "group": "Student",
-   "link_doctype": "Student Admission",
+   "group": "Calendar",
+   "link_doctype": "Academic Period",
    "link_fieldname": "academic_year"
   },
   {
-   "group": "Student",
-   "link_doctype": "Student Applicant",
-   "link_fieldname": "academic_year"
-  },
-  {
-   "group": "Student",
-   "link_doctype": "Student Log",
-   "link_fieldname": "academic_year"
-  },
-  {
-   "group": "Academic Term and Program",
-   "link_doctype": "Academic Term",
-   "link_fieldname": "academic_year"
-  },
-  {
-   "group": "Assessment",
-   "link_doctype": "Assessment Plan",
-   "link_fieldname": "academic_year"
-  },
-  {
-   "group": "Assessment",
-   "link_doctype": "Assessment Result",
-   "link_fieldname": "academic_year"
-  },
-  {
-   "group": "Assessment",
-   "link_doctype": "Grade Book",
-   "link_fieldname": "academic_year"
-  },
-  {
-   "group": "Fee",
-   "link_doctype": "Fee Schedule",
-   "link_fieldname": "academic_year"
-  },
-  {
-   "group": "Fee",
-   "link_doctype": "Fee Structure",
+   "group": "Calendar",
+   "link_doctype": "Intake",
    "link_fieldname": "academic_year"
   }
  ],
- "modified": "2026-08-26 12:51:09.113123",
+ "modified": "2026-12-12 11:16:09.152318",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Academic Year",
- "naming_rule": "By fieldname",
+ "naming_rule": "By script",
  "owner": "Administrator",
  "permissions": [
   {
@@ -119,14 +80,56 @@
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "Academics User",
+   "role": "System Manager",
    "share": 1,
    "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Education Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Academics User",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Faculty",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Student",
+   "share": 1
   }
  ],
- "quick_entry": 1,
  "row_format": "Dynamic",
- "sort_field": "modified",
+ "search_fields": "academic_year_name",
+ "show_title_field_in_link": 1,
+ "sort_field": "start_date",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "academic_year_name",
+ "track_changes": 1
 }

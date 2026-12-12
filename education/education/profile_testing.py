@@ -1,7 +1,8 @@
 # Copyright (c) 2026, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
 
-"""Test helpers for the Institution Profile, Institution Settings, Program and its levels."""
+"""Test helpers for the Institution Profile, Institution Settings, Program, its levels and
+the academic calendar."""
 
 import frappe
 from frappe.tests import IntegrationTestCase
@@ -73,6 +74,46 @@ def make_program(program_name="Test Program", company=COMPANY, **values):
 	values.setdefault("qualification_level", QUALIFICATION_LEVEL)
 	return frappe.get_doc(
 		{"doctype": "Program", "program_name": program_name, "company": company, **values}
+	).insert()
+
+
+def make_academic_year(
+	name="Calendar Test 2026/27", company=COMPANY, start_date="2026-09-01", end_date="2027-08-31"
+):
+	return frappe.get_doc(
+		{
+			"doctype": "Academic Year",
+			"academic_year_name": name,
+			"company": company,
+			"start_date": start_date,
+			"end_date": end_date,
+		}
+	).insert()
+
+
+def make_academic_period(academic_year, name, start_date, end_date, period_type="Semester", sequence=1):
+	return frappe.get_doc(
+		{
+			"doctype": "Academic Period",
+			"academic_year": academic_year,
+			"academic_period_name": name,
+			"period_type": period_type,
+			"sequence": sequence,
+			"start_date": start_date,
+			"end_date": end_date,
+		}
+	).insert()
+
+
+def make_intake(academic_year, name="September 2026", start_date="2026-09-01", end_date="2026-09-30"):
+	return frappe.get_doc(
+		{
+			"doctype": "Intake",
+			"academic_year": academic_year,
+			"intake_name": name,
+			"start_date": start_date,
+			"end_date": end_date,
+		}
 	).insert()
 
 

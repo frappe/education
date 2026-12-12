@@ -17,8 +17,8 @@ class TestGradeTemplate(FrappeTestCase):
 					"doctype": "Academic Year",
 					"academic_year_name": "_Test Grade Template Year",
 					"company": self.company,
-					"year_start_date": "2026-01-01",
-					"year_end_date": "2026-12-31",
+					"start_date": "2026-01-01",
+					"end_date": "2026-12-31",
 				}
 			).insert()
 

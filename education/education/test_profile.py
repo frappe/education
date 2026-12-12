@@ -101,6 +101,13 @@ class TestGetProfile(ProfileTestCase):
 		self.assertEqual(get_profile_for_client()["period_type"], "Semester")
 		self.assertRaises(frappe.PermissionError, get_profile_for_client, program.name)
 
+	def test_client_needs_permission_on_the_company(self):
+		make_user("profile-company@example.com", ["Academics User"], company=COMPANY)
+
+		frappe.set_user("profile-company@example.com")
+		self.assertEqual(get_profile_for_client(company=COMPANY)["company"], COMPANY)
+		self.assertRaises(frappe.PermissionError, get_profile_for_client, company=OTHER_COMPANY)
+
 
 def without_type(values):
 	return {key: value for key, value in values.items() if key != "institution_type"}

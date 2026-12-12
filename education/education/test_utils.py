@@ -72,8 +72,8 @@ def create_academic_year(
 	academic_year = frappe.new_doc("Academic Year")
 	academic_year.academic_year_name = academic_year_name
 	academic_year.company = company
-	academic_year.year_start_date = year_start_date or "2023-04-01"
-	academic_year.year_end_date = year_end_date or "2024-03-31"
+	academic_year.start_date = year_start_date or "2023-04-01"
+	academic_year.end_date = year_end_date or "2024-03-31"
 	academic_year.save()
 
 

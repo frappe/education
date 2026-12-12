@@ -99,7 +99,7 @@ class HostelAllocation(Document):
 				self.academic_term,
 				["term_start_date", "term_end_date"],
 			)
-		return frappe.db.get_value("Academic Year", self.academic_year, ["year_start_date", "year_end_date"])
+		return frappe.db.get_value("Academic Year", self.academic_year, ["start_date", "end_date"])
 
 	def set_missing_values(self):
 		hostel = frappe.db.get_value(
@@ -325,7 +325,7 @@ class HostelAllocation(Document):
 			start, end = frappe.db.get_value(
 				"Academic Year",
 				self.academic_year,
-				["year_start_date", "year_end_date"],
+				["start_date", "end_date"],
 			)
 			periods = [frappe._dict(academic_term=None, start=getdate(start), end=getdate(end))]
 

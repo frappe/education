@@ -156,12 +156,7 @@ function set_stay_dates(frm) {
         'term_start_date',
         'term_end_date',
       ]
-    : [
-        'Academic Year',
-        frm.doc.academic_year,
-        'year_start_date',
-        'year_end_date',
-      ]
+    : ['Academic Year', frm.doc.academic_year, 'start_date', 'end_date']
   if (!name) {
     return
   }

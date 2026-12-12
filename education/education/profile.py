@@ -61,11 +61,17 @@ def get_profile(program: str | None = None, company: str | None = None) -> frapp
 
 
 @frappe.whitelist(methods=["GET"])
-def get_profile_for_client(program: str | None = None) -> dict:
-	"""The rules for desk forms and portals. A Program needs read permission."""
+def get_profile_for_client(program: str | None = None, company: str | None = None) -> dict:
+	"""The rules for desk forms and portals.
+
+	A Program needs read permission; a Company needs the select permission that its link
+	fields need.
+	"""
 	if program:
 		frappe.has_permission("Program", "read", program, throw=True)
-	return get_profile(program)
+	elif company:
+		frappe.has_permission("Company", "select", company, throw=True)
+	return get_profile(program, None if program else company)
 
 
 def get_institution_type() -> str | None:
