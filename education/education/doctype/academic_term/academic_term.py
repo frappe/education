@@ -52,14 +52,12 @@ class AcademicTerm(Document):
 		# Check that the start of the term is not before the start of the academic year
 		# and end of term is not after the end of the academic year"""
 
-		year = frappe.db.get_value(
-			"Academic Year", self.academic_year, ["year_start_date", "year_end_date"], as_dict=1
-		)
+		year = frappe.db.get_value("Academic Year", self.academic_year, ["start_date", "end_date"], as_dict=1)
 
 		if (
 			self.term_start_date
-			and getdate(year.year_start_date)
-			and (getdate(self.term_start_date) < getdate(year.year_start_date))
+			and getdate(year.start_date)
+			and (getdate(self.term_start_date) < getdate(year.start_date))
 		):
 			frappe.throw(
 				_("The Term cannot start before the Academic Year {0}").format(
@@ -69,8 +67,8 @@ class AcademicTerm(Document):
 
 		if (
 			self.term_end_date
-			and getdate(year.year_end_date)
-			and (getdate(self.term_end_date) > getdate(year.year_end_date))
+			and getdate(year.end_date)
+			and (getdate(self.term_end_date) > getdate(year.end_date))
 		):
 			frappe.throw(
 				_("The Term cannot end after the Academic Year {0}").format(frappe.bold(self.academic_year))

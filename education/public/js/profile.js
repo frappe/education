@@ -3,13 +3,14 @@
 
 frappe.provide('education.profile')
 
-// The institution rules for a Program, or the site's rules without one.
+// The institution rules for a Program, or for a Company when no Program is given,
+// or the site's rules without either.
 // Read rules through this, never through the institution type.
-education.profile.get = async function (program) {
+education.profile.get = async function (program, company) {
   const { message } = await frappe.call({
     method: 'education.education.profile.get_profile_for_client',
     type: 'GET',
-    args: { program },
+    args: { program, company },
   })
   return message
 }

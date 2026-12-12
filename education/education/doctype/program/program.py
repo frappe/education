@@ -1,10 +1,9 @@
 # Copyright (c) 2026, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
 
-import frappe
 from frappe.model.document import Document
 
-from education.education.company import set_default_company
+from education.education.company import append_company_abbr, set_default_company
 from education.education.profile import PROGRAM_KEYS, clear_profile_cache
 from education.engines.registry import get_engine_options, validate_engine_fields
 
@@ -17,11 +16,8 @@ class Program(Document):
 		set_default_company(self)
 
 	def autoname(self):
-		# Companies may run programs with the same name, as with ERPNext cost centers.
-		# Without a Company the mandatory check stops the insert.
-		name = self.program_name.strip()
-		abbr = self.company and frappe.get_cached_value("Company", self.company, "abbr")
-		self.name = f"{name} - {abbr}" if abbr else name
+		# Companies may run programs with the same name
+		self.name = append_company_abbr(self.program_name, self.company)
 
 	def validate(self):
 		validate_engine_fields(self)

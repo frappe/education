@@ -44,13 +44,13 @@
    "reqd": 1
   },
   {
-   "fetch_from": "academic_year.year_start_date",
+   "fetch_from": "academic_year.start_date",
    "fieldname": "start_date",
    "fieldtype": "Date",
    "label": "Start Date"
   },
   {
-   "fetch_from": "academic_year.year_end_date",
+   "fetch_from": "academic_year.end_date",
    "fieldname": "end_date",
    "fieldtype": "Date",
    "label": "End Date"
@@ -64,7 +64,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-05-08 13:49:17.529998",
+ "modified": "2026-12-12 11:16:18.074024",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Academic Plan",

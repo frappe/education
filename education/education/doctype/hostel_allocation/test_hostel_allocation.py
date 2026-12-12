@@ -41,8 +41,8 @@ def make_academic_year(name, start, end, terms=()):
 			"doctype": "Academic Year",
 			"academic_year_name": name,
 			"company": company,
-			"year_start_date": days(start),
-			"year_end_date": days(end),
+			"start_date": days(start),
+			"end_date": days(end),
 		}
 	).insert()
 	for term_name, term_start, term_end in terms:

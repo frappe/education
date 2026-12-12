@@ -428,9 +428,7 @@ class GradeBook(Document):
 			if start and end:
 				return getdate(start), getdate(end)
 
-		start, end = frappe.db.get_value(
-			"Academic Year", self.academic_year, ["year_start_date", "year_end_date"]
-		)
+		start, end = frappe.db.get_value("Academic Year", self.academic_year, ["start_date", "end_date"])
 		if not (start and end):
 			frappe.throw(
 				_("Academic Year {0} does not have start and end dates").format(

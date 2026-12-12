@@ -722,7 +722,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Academics",
-   "link_count": 7,
+   "link_count": 8,
    "link_type": "DocType",
    "onboard": 0,
    "type": "Card Break"
@@ -740,9 +740,19 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Academic Term",
+   "label": "Academic Period",
    "link_count": 0,
-   "link_to": "Academic Term",
+   "link_to": "Academic Period",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Intake",
+   "link_count": 0,
+   "link_to": "Intake",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -798,7 +808,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-07 15:12:56.793146",
+ "modified": "2026-12-12 11:16:18.074024",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Education",

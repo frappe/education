@@ -37,7 +37,7 @@ class AssessmentPlan(Document):
 		self._validate_date_in_period(
 			"Academic Year",
 			self.academic_year,
-			["year_start_date", "year_end_date"],
+			["start_date", "end_date"],
 		)
 
 		if not self.academic_term:
