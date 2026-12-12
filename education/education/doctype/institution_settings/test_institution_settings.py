@@ -11,7 +11,8 @@ from education.education.profile_testing import (
 	make_user,
 )
 
-IGNORE_TEST_RECORD_DEPENDENCIES = ["Company"]
+# The tests make their own records; the test records of these links pull in broken legacy records.
+IGNORE_TEST_RECORD_DEPENDENCIES = ["Company", "Email Account"]
 
 
 class TestInstitutionSettings(ProfileTestCase):

@@ -17,7 +17,9 @@
   "override_exam_eligibility",
   "column_break_exam",
   "exam_min_attendance",
-  "exam_requires_fee_clearance"
+  "exam_requires_fee_clearance",
+  "branding_section",
+  "email_account"
  ],
  "fields": [
   {
@@ -91,10 +93,24 @@
    "fieldname": "exam_requires_fee_clearance",
    "fieldtype": "Check",
    "label": "Requires Fee Clearance"
+  },
+  {
+   "collapsible": 1,
+   "description": "The logo and letter head come from the Company.",
+   "fieldname": "branding_section",
+   "fieldtype": "Section Break",
+   "label": "Branding"
+  },
+  {
+   "description": "Sends this institution's emails. Leave blank to use the default outgoing account.",
+   "fieldname": "email_account",
+   "fieldtype": "Link",
+   "label": "Email Sender",
+   "options": "Email Account"
   }
  ],
  "links": [],
- "modified": "2026-12-11 15:12:47.218364",
+ "modified": "2026-12-12 13:35:06.815760",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Institution Settings",

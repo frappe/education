@@ -3,10 +3,14 @@
 
 from frappe.model.document import Document
 
+from education.education.company import set_company
 from education.education.profile import COMPANY_KEYS, EXAM_ELIGIBILITY_KEYS, clear_profile_cache
 
 
 class InstitutionSettings(Document):
+	def before_insert(self):
+		set_company(self)
+
 	def on_update(self):
 		clear_profile_cache()
 

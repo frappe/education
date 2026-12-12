@@ -7,7 +7,7 @@ from frappe.model.document import Document
 from frappe.utils import getdate
 
 from education.education.academic_calendar import validate_dates
-from education.education.company import append_company_abbr, set_default_company
+from education.education.company import append_company_abbr, set_company
 
 # Records whose start date must fall within their academic year.
 YEAR_RECORDS = ("Academic Period", "Intake")
@@ -18,7 +18,7 @@ class AcademicYear(Document):
 	different calendars, such as a January to December year next to a September one."""
 
 	def before_insert(self):
-		set_default_company(self)
+		set_company(self)
 
 	def autoname(self):
 		# Companies may use the same year name
