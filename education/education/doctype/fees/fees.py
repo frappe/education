@@ -71,15 +71,15 @@ class Fees(AccountsController):
 	def get_student_emails(self):
 		student_emails = frappe.db.sql_list(
 			"""
-			select g.email_address
+			select g.email_id
 			from `tabGuardian` g, `tabStudent Guardian` sg
 			where g.name = sg.guardian and sg.parent = %s and sg.parenttype = 'Student'
-			and ifnull(g.email_address, '')!=''
+			and ifnull(g.email_id, '')!=''
 		""",
 			self.student,
 		)
 
-		student_email_id = frappe.db.get_value("Student", self.student, "student_email_id")
+		student_email_id = frappe.db.get_value("Student", self.student, "email_id")
 		if student_email_id:
 			student_emails.append(student_email_id)
 		if student_emails:
@@ -156,7 +156,7 @@ class Fees(AccountsController):
 
 def get_fee_list(doctype, txt, filters, limit_start, limit_page_length=20, order_by="modified"):
 	user = frappe.session.user
-	student = frappe.db.sql("select name from `tabStudent` where student_email_id= %s", user)
+	student = frappe.db.sql("select name from `tabStudent` where email_id= %s", user)
 	if student:
 		return frappe.db.sql(
 			"""

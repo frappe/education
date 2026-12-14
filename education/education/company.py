@@ -58,6 +58,16 @@ def get_user_company():
 	return permitted[0] if len(permitted) == 1 else None
 
 
+def get_permitted_companies(user=None):
+	"""The Companies a user is limited to by user permissions, or None for a user who may see
+	every Company, such as group-level staff."""
+	user = user or frappe.session.user
+	if user == "Administrator":
+		return None
+	permissions = frappe.permissions.get_user_permissions(user).get("Company")
+	return [permission.get("doc") for permission in permissions] if permissions else None
+
+
 def get_company_of_links(doc):
 	"""The Company of the records a shared master links, when they all have the same one.
 

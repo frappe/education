@@ -18,6 +18,7 @@ SITE_KEYS = (
 	"cohort_key",
 	"class_groups",
 	"guardian_mode",
+	"create_student_user",
 	"registration_mode",
 	"first_period_lapse_rule",
 	"assessment_engine",
@@ -29,7 +30,7 @@ SITE_KEYS = (
 )
 
 # Rules that a Company's Institution Settings may override.
-COMPANY_KEYS = ("registration_mode", "first_period_lapse_rule", "attendance_mode")
+COMPANY_KEYS = ("registration_mode", "first_period_lapse_rule", "attendance_mode", "create_student_user")
 
 # Overridden together, and only when Institution Settings turns the override on,
 # because a blank checkbox cannot mean "use the site value".

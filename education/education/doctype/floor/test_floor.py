@@ -2,7 +2,7 @@
 # See license.txt
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 
 from education.education.doctype.building.test_building import make_building
 from education.education.doctype.floor.floor import (
@@ -10,8 +10,11 @@ from education.education.doctype.floor.floor import (
 	match_default_floor,
 )
 
+# The tests make their own records; these test records pull in broken legacy records.
+IGNORE_TEST_RECORD_DEPENDENCIES = ["Company", "Cost Center", "Campus", "Building", "Facility"]
 
-class TestFloor(FrappeTestCase):
+
+class TestFloor(IntegrationTestCase):
 	def setUp(self):
 		self.addCleanup(frappe.db.rollback)
 		create_default_floors()

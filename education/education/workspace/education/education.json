@@ -561,7 +561,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Setup",
-   "link_count": 2,
+   "link_count": 4,
    "link_type": "DocType",
    "onboard": 0,
    "type": "Card Break"
@@ -572,6 +572,26 @@
    "label": "Faculty",
    "link_count": 0,
    "link_to": "Faculty",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Campus",
+   "link_count": 0,
+   "link_to": "Campus",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Building",
+   "link_count": 0,
+   "link_to": "Building",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -722,7 +742,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Academics",
-   "link_count": 8,
+   "link_count": 9,
    "link_type": "DocType",
    "onboard": 0,
    "type": "Card Break"
@@ -770,6 +790,16 @@
   {
    "hidden": 0,
    "is_query_report": 0,
+   "label": "Unit",
+   "link_count": 0,
+   "link_to": "Unit",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
    "label": "Course",
    "link_count": 0,
    "link_to": "Course",
@@ -808,7 +838,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-12 11:16:18.074024",
+ "modified": "2026-12-14 10:58:41.306572",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Education",

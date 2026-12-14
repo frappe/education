@@ -90,7 +90,7 @@ def get_current_student():
 	if email in ("Administrator", "Guest"):
 		return None
 	try:
-		student_id = frappe.get_all("Student", {"student_email_id": email}, ["name"])[0].name
+		student_id = frappe.get_all("Student", {"email_id": email}, ["name"])[0].name
 		return frappe.get_doc("Student", student_id)
 	except (IndexError, frappe.DoesNotExistError):
 		return None
@@ -374,7 +374,7 @@ def create_student_from_current_user():
 			"doctype": "Student",
 			"first_name": user.first_name,
 			"last_name": user.last_name,
-			"student_email_id": user.email,
+			"email_id": user.email,
 			"user": frappe.session.user,
 		}
 	)

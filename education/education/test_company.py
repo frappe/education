@@ -16,14 +16,30 @@ from education.education.profile_testing import (
 	ProfileTestCase,
 	make_academic_period,
 	make_academic_year,
+	make_building,
+	make_campus,
 	make_institution_settings,
 	make_intake,
 	make_program,
+	make_room,
+	make_student,
+	make_unit,
 	make_user,
 )
 
 # Doctypes whose records belong to one Company. Add each new one here.
-COMPANY_RECORDS = ("Program", "Academic Year", "Academic Period", "Intake", "Institution Settings")
+COMPANY_RECORDS = (
+	"Program",
+	"Academic Year",
+	"Academic Period",
+	"Intake",
+	"Institution Settings",
+	"Student",
+	"Campus",
+	"Building",
+	"Unit",
+	"Room",
+)
 # Company records that take the Company of their parent record.
 CHILD_RECORDS = ("Academic Period", "Intake")
 # A built doctype with an optional Company that links a Department, standing in for a shared master.
@@ -240,11 +256,17 @@ def make_records_of_both_companies():
 	records = {}
 	for company in (COMPANY, OTHER_COMPANY):
 		year = make_academic_year(company=company).name
+		campus = make_campus(company=company).name
 		for doctype, name in (
 			("Program", make_program(company=company).name),
 			("Academic Year", year),
 			("Academic Period", make_academic_period(year, "Semester 1", "2026-09-07", "2026-12-18").name),
 			("Intake", make_intake(year).name),
+			("Student", make_student(f"company-{company}@example.com".replace(" ", "-"), company).name),
+			("Campus", campus),
+			("Building", make_building(campus).name),
+			("Unit", make_unit(company=company).name),
+			("Room", make_room(company=company).name),
 		):
 			records.setdefault(doctype, []).append(name)
 	return records

@@ -444,7 +444,7 @@ def update_email_group(doctype: str, name: str):
 		students = get_students_of_batch(name)
 	for stud in students:
 		for guard in get_student_guardians(stud.student):
-			email = frappe.db.get_value("Guardian", guard.guardian, "email_address")
+			email = frappe.db.get_value("Guardian", guard.guardian, "email_id")
 			if email:
 				email_list.append(email)
 	add_subscribers(name, email_list)

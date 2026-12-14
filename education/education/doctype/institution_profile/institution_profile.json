@@ -13,6 +13,7 @@
   "column_break_structure",
   "class_groups",
   "guardian_mode",
+  "create_student_user",
   "registration_section",
   "registration_mode",
   "column_break_registration",
@@ -81,6 +82,15 @@
    "fieldtype": "Select",
    "label": "Guardians",
    "options": "Required\nOptional\nNone",
+   "reqd": 1
+  },
+  {
+   "default": "Yes",
+   "description": "Create a portal user for each new student from their email address, which is then mandatory.",
+   "fieldname": "create_student_user",
+   "fieldtype": "Select",
+   "label": "Create Student Users",
+   "options": "Yes\nNo",
    "reqd": 1
   },
   {
@@ -175,7 +185,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-11 15:12:46.903517",
+ "modified": "2026-12-14 10:51:17.482903",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Institution Profile",

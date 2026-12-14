@@ -2,7 +2,7 @@
 # See license.txt
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 
 from education.education.doctype.building.building import building_query
 from education.education.doctype.floor.floor import create_default_floors
@@ -14,25 +14,28 @@ from education.education.doctype.hostel_allocation.test_hostel_allocation import
 	make_hostel_room,
 	make_user,
 )
+from education.education.profile_testing import OTHER_COMPANY, ProfileTestCase
+from education.education.profile_testing import make_building as make_company_building
+from education.education.profile_testing import make_campus as make_company_campus
+from education.education.profile_testing import make_room as make_company_room
+
+# The tests make their own records; these test records pull in broken legacy records.
+IGNORE_TEST_RECORD_DEPENDENCIES = ["Company", "Cost Center", "Campus", "Building", "Facility"]
 
 
 def make_building(name="_Test Science Block", **kwargs):
 	company = get_test_company()
-	return frappe.get_doc(
-		{
-			"doctype": "Building",
-			"building_name": name,
-			"building_code": "SCI",
-			"company": company,
-			"campus": get_test_campus(company),
-			**kwargs,
-		}
-	).insert()
+	campus = get_test_campus(company) or make_campus("_Test Main Campus", company).name
+	return frappe.get_doc({"doctype": "Building", "building_name": name, "campus": campus, **kwargs}).insert()
 
 
-class TestBuilding(FrappeTestCase):
+class TestBuilding(IntegrationTestCase):
 	def setUp(self):
 		self.addCleanup(frappe.db.rollback)
+		# a building needs a campus, and hostels made before it must share that campus
+		company = get_test_company()
+		if not get_test_campus(company):
+			make_campus("_Test Main Campus", company)
 
 	def test_room_takes_campus_from_building(self):
 		building = make_building()
@@ -60,7 +63,6 @@ class TestBuilding(FrappeTestCase):
 			{
 				"doctype": "Campus",
 				"campus_name": "_Test Other Campus",
-				"campus_code": "TOC",
 				"company": hostel.company,
 			}
 		).insert()
@@ -77,7 +79,6 @@ class TestBuilding(FrappeTestCase):
 			{
 				"doctype": "Campus",
 				"campus_name": "_Test Other Campus",
-				"campus_code": "TOC",
 				"company": hostel.company,
 			}
 		).insert()
@@ -178,3 +179,33 @@ class TestBuilding(FrappeTestCase):
 		names = [row[0] for row in building_query("Building", "", "name", 0, 20, {})]
 		self.assertIn(far.name, names)
 		self.assertNotIn(near.name, names)
+
+
+class TestBuildingCompany(ProfileTestCase):
+	def test_company_comes_from_the_campus(self):
+		building = make_company_building(make_company_campus(company=OTHER_COMPANY).name)
+		self.assertEqual(building.company, OTHER_COMPANY)
+
+	def test_building_moves_only_within_its_company(self):
+		building = make_company_building(make_company_campus().name)
+		building.campus = make_company_campus("Far Campus", OTHER_COMPANY).name
+		self.assertRaises(frappe.ValidationError, building.save)
+
+	def test_rooms_follow_the_building_to_another_campus(self):
+		building = make_company_building(make_company_campus().name)
+		room = make_company_room(building=building.name)
+		building.campus = make_company_campus("Annex Campus").name
+		building.save()
+		self.assertEqual(frappe.db.get_value("Room", room.name, "campus"), building.campus)
+
+	def test_address_and_contacts_show_on_the_form(self):
+		building = make_company_building(make_company_campus().name)
+		frappe.get_doc(
+			{
+				"doctype": "Contact",
+				"first_name": "Block Caretaker",
+				"links": [{"link_doctype": "Building", "link_name": building.name}],
+			}
+		).insert()
+		building.run_method("onload")
+		self.assertEqual([c.first_name for c in building.get_onload().contact_list], ["Block Caretaker"])

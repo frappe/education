@@ -137,13 +137,13 @@ def create_fee_structure(
 
 
 def create_student(first_name="Test", last_name="Student", student_email_id=DEFAULT_STUDENT_EMAIL_ID):
-	if frappe.db.exists("Student", {"student_email_id": student_email_id}):
-		return frappe.get_doc("Student", {"student_email_id": student_email_id})
+	if frappe.db.exists("Student", {"email_id": student_email_id}):
+		return frappe.get_doc("Student", {"email_id": student_email_id})
 
 	student = frappe.new_doc("Student")
 	student.first_name = first_name
 	student.last_name = last_name
-	student.student_email_id = student_email_id
+	student.email_id = student_email_id
 	student.save()
 	return student
 

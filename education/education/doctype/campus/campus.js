@@ -2,13 +2,14 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on('Campus', {
-  onload(frm) {
+  setup(frm) {
     frm.set_query('cost_center', () => ({
-      filters: {
-        company: frm.doc.company,
-        is_group: 0,
-      },
+      filters: { company: frm.doc.company, is_group: 0 },
     }))
+  },
+
+  refresh(frm) {
+    education.render_address_and_contact(frm)
   },
 
   company(frm) {

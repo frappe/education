@@ -1,235 +1,245 @@
 # Copyright (c) 2015, Frappe Technologies and contributors
 # For license information, please see license.txt
 
-
 import frappe
-from erpnext import get_default_currency
 from frappe import _
-from frappe.desk.form.linked_with import get_linked_doctypes
+from frappe.contacts.address_and_contact import load_address_and_contact
 from frappe.model.document import Document
 from frappe.utils import getdate, today
-from frappe.utils.nestedset import get_root_of
 
-from education.education.utils import check_content_completion, check_quiz_completion
+from education.education.company import set_company
+from education.education.profile import get_profile
+
+STUDENT_ROLE = "Student"
+CUSTOMER_GROUP = "Student"
 
 
 class Student(Document):
-	def validate(self):
-		self.set_title()
-		self.validate_dates()
-		self.validate_user()
+	"""A student of one Company. A person at two institutions of the group has a Student in each,
+	both linked to the same Contact."""
 
-		if self.student_applicant:
-			self.check_unique()
-			self.update_applicant_status()
+	def onload(self):
+		load_address_and_contact(self)
+
+	def before_insert(self):
+		set_company(self)
+
+	def validate(self):
+		self.set_student_name()
+		self.validate_dates()
+		self.validate_guardians()
+		self.validate_unique_person()
+		self.validate_unique_email()
+		if self.is_new():
+			self.validate_user_email()
+
+	def after_insert(self):
+		self.link_contact()
+		self.set_user()
+		self.create_customer()
 
 	def on_update(self):
-		# for each student check whether a customer exists or not if it does not exist then create a customer with customer group student
-		# This prevents from polluting users data
-		self.set_missing_customer_details()
+		self.update_customer()
 
-	def set_missing_customer_details(self):
-		self.set_customer_group()
-		if self.customer:
-			self.update_linked_customer()
-		else:
-			self.create_customer()
-
-	def set_customer_group(self):
-		if not self.customer_group:
-			self.customer_group = "Student"
-			frappe.db.set_value("Student", self.name, "customer_group", "Student")
-
-	# Validate Functions
-	def set_title(self):
+	def set_student_name(self):
 		self.student_name = " ".join(
-			name for name in (self.first_name, self.middle_name, self.last_name) if name
+			part.strip()
+			for part in (self.first_name, self.middle_name, self.last_name)
+			if part and part.strip()
 		)
 
 	def validate_dates(self):
-		for sibling in self.siblings:
-			if sibling.date_of_birth and getdate(sibling.date_of_birth) > getdate():
-				frappe.throw(
-					_("Row {0}:Sibling Date of Birth cannot be greater than today.").format(sibling.idx)
-				)
-
-		if self.date_of_birth and getdate(self.date_of_birth) >= getdate():
-			frappe.throw(_("Date of Birth cannot be greater than today."))
-
-		if self.date_of_birth and getdate(self.date_of_birth) >= getdate(self.joining_date):
-			frappe.throw(_("Date of Birth cannot be greater than Joining Date."))
-
+		if self.date_of_birth and getdate(self.date_of_birth) > getdate(today()):
+			frappe.throw(_("Date of Birth cannot be in the future."))
+		if (
+			self.date_of_birth
+			and self.joining_date
+			and getdate(self.date_of_birth) >= getdate(self.joining_date)
+		):
+			frappe.throw(_("Date of Birth must be before the Joining Date."))
 		if (
 			self.joining_date
 			and self.date_of_leaving
 			and getdate(self.joining_date) > getdate(self.date_of_leaving)
 		):
-			frappe.throw(_("Joining Date can not be greater than Leaving Date"))
+			frappe.throw(_("Date of Leaving cannot be before the Joining Date."))
 
-	def validate_user(self):
-		"""Create a website user for student creation if not already exists"""
-		if (
-			not frappe.db.get_single_value("Education Settings", "user_creation_skip")
-			and not self.user
-			and not frappe.db.exists("User", self.email_address)
-		):
-			student_user = frappe.get_doc(
-				{
-					"doctype": "User",
-					"first_name": self.first_name,
-					"last_name": self.last_name,
-					"email": self.email_address,
-					"gender": self.gender,
-					"send_welcome_email": 1,
-					"user_type": "Website User",
-				}
-			)
-			student_user.add_roles("Student")
-			student_user.save(ignore_permissions=True)
-
-			self.user = student_user.name
-
-	def check_unique(self):
-		"""Validates if the Student Applicant is Unique"""
-		student = frappe.get_all(
-			"Student",
-			{"student_applicant": self.student_applicant, "name": ["!=", self.name]},
-			pluck="name",
-		)
-		if len(student):
-			frappe.throw(
-				_("Student {0} exist against student applicant {1}").format(
-					student[0], self.student_applicant
+	def validate_guardians(self):
+		seen = set()
+		for row in self.guardians:
+			if row.guardian in seen:
+				frappe.throw(
+					_("Row {0}: Guardian {1} is added more than once.").format(
+						row.idx, frappe.bold(row.guardian)
+					)
 				)
+			seen.add(row.guardian)
+
+	def validate_unique_person(self):
+		"""A person has at most one Student in each Company."""
+		if not self.contact:
+			return
+		other = self.get_other_student({"contact": self.contact})
+		if other:
+			frappe.throw(
+				_("Contact {0} is already Student {1} of Company {2}.").format(
+					frappe.bold(self.contact),
+					frappe.get_desk_link("Student", other),
+					frappe.bold(self.company),
+				),
+				title=_("Duplicate Student"),
 			)
 
-	def update_applicant_status(self):
-		"""Applicant status is managed on Student Applicant (Approve / Enroll)."""
-		return
+	def validate_unique_email(self):
+		if not self.email_id:
+			return
+		other = self.get_other_student({"email_id": self.email_id})
+		if other:
+			frappe.throw(
+				_("Email Address {0} is already used by Student {1} of Company {2}.").format(
+					frappe.bold(self.email_id),
+					frappe.get_desk_link("Student", other),
+					frappe.bold(self.company),
+				),
+				title=_("Duplicate Student"),
+			)
 
-	# End of Validate Functions
+	def get_other_student(self, filters):
+		return frappe.db.get_value(
+			"Student", {**filters, "company": self.company, "name": ("!=", self.name or "")}, "name"
+		)
 
-	# On Update Functions
-	def update_linked_customer(self):
-		customer = frappe.get_doc("Customer", self.customer)
-		if self.customer_group:
-			customer.customer_group = self.customer_group
-		customer.customer_name = self.student_name
-		customer.image = self.image
-		customer.save(ignore_permissions=self.flags.ignore_permissions)
+	def validate_user_email(self):
+		"""The email address becomes the login of a new portal user, so another user may not hold it.
 
-		frappe.msgprint(_("Customer {0} updated").format(customer.name), alert=True)
+		Only the person's own user is allowed: the user of the Contact they already have as a
+		student of another institution of the group."""
+		if self.user or not creates_student_user(self.company):
+			return
+		if not self.email_id:
+			frappe.throw(
+				_("Email Address is mandatory, because a portal user is created for each student."),
+				frappe.MandatoryError,
+				title=_("Missing Email Address"),
+			)
+		existing_user = frappe.db.get_value("User", {"email": self.email_id})
+		if existing_user and existing_user != self.get_contact_user():
+			frappe.throw(
+				_(
+					"User {0} already has Email Address {1}. Enter another email address, or pick the "
+					"person's Contact if they already study at another institution of the group."
+				).format(frappe.bold(existing_user), frappe.bold(self.email_id)),
+				title=_("Email Address in Use"),
+			)
+
+	def get_contact_user(self):
+		return self.contact and frappe.db.get_value("Contact", self.contact, "user")
+
+	def link_contact(self):
+		"""Link the person's Contact to this Student, or create the Contact."""
+		if self.contact:
+			contact = frappe.get_doc("Contact", self.contact)
+			if not contact.has_link(self.doctype, self.name):
+				contact.append("links", {"link_doctype": self.doctype, "link_name": self.name})
+				contact.save(ignore_permissions=True)
+			return
+
+		contact = frappe.get_doc(
+			{
+				"doctype": "Contact",
+				"first_name": self.first_name,
+				"middle_name": self.middle_name,
+				"last_name": self.last_name,
+				"gender": self.gender,
+				"image": self.image,
+				"links": [{"link_doctype": self.doctype, "link_name": self.name}],
+			}
+		)
+		if self.email_id:
+			contact.add_email(self.email_id, is_primary=1)
+		if self.mobile_no:
+			contact.add_phone(self.mobile_no, is_primary_mobile_no=1)
+		contact.insert(ignore_permissions=True)
+		self.db_set("contact", contact.name)
+
+	def set_user(self):
+		"""Give the student a portal user, when the institution creates them.
+
+		A person who already has a user, as a student of another institution of the group, keeps
+		that user."""
+		if self.user or not creates_student_user(self.company):
+			return
+
+		user = self.get_contact_user()
+		if user:
+			user_doc = frappe.get_doc("User", user)
+			user_doc.flags.ignore_permissions = True
+			user_doc.add_roles(STUDENT_ROLE)
+		else:
+			user = (
+				frappe.get_doc(
+					{
+						"doctype": "User",
+						"email": self.email_id,
+						"first_name": self.first_name,
+						"middle_name": self.middle_name,
+						"last_name": self.last_name,
+						"gender": self.gender,
+						"user_type": "Website User",
+						"send_welcome_email": 1,
+						"roles": [{"role": STUDENT_ROLE}],
+					}
+				)
+				.insert(ignore_permissions=True)
+				.name
+			)
+			frappe.db.set_value("Contact", self.contact, "user", user)
+		self.db_set("user", user)
 
 	def create_customer(self):
+		"""Each Student record has its own Customer, so the ledgers of two institutions never mix."""
+		if self.customer:
+			return
+		customer_group = self.customer_group or get_default_customer_group()
 		customer = frappe.get_doc(
 			{
 				"doctype": "Customer",
 				"customer_name": self.student_name,
-				"customer_group": self.customer_group
-				or frappe.db.get_single_value("Selling Settings", "customer_group"),
+				"customer_group": customer_group,
 				"customer_type": "Individual",
 				"image": self.image,
+				"disabled": 0 if self.enabled else 1,
 			}
-		).insert(ignore_permissions=self.flags.ignore_permissions)
+		).insert(ignore_permissions=True)
+		self.db_set({"customer": customer.name, "customer_group": customer_group})
 
-		frappe.db.set_value("Student", self.name, "customer", customer.name)
-		frappe.msgprint(
-			_("Customer {0} created and linked to Student").format(customer.name),
-			alert=True,
-		)
-
-	def get_all_course_enrollments(self):
-		"""Returns a list of course enrollments linked with the current student"""
-		course_enrollments = frappe.get_all(
-			"Course Enrollment",
-			filters={"student": self.name},
-			fields=["course", "name"],
-		)
-		if not course_enrollments:
-			return None
-		else:
-			enrollments = {item["course"]: item["name"] for item in course_enrollments}
-			return enrollments
-
-	def get_program_enrollments(self):
-		"""Returns the programs the student is enrolled in via Course Enrollment."""
-		programs = [
-			program
-			for program in frappe.get_all(
-				"Course Enrollment",
-				filters={"student": self.name, "docstatus": 1},
-				pluck="program",
-				distinct=True,
+	def update_customer(self):
+		before = self.get_doc_before_save()
+		if not before or not self.customer:
+			return
+		if self.student_name != before.student_name or self.enabled != before.enabled:
+			frappe.db.set_value(
+				"Customer",
+				self.customer,
+				{"customer_name": self.student_name, "disabled": 0 if self.enabled else 1},
 			)
-			if program
-		]
-		return programs or None
 
-	def get_topic_progress(self, course_enrollment_name, topic):
-		"""
-		Get Progress Dictionary of a student for a particular topic
-		        :param self: Student Object
-		        :param course_enrollment_name: Name of the Course Enrollment
-		        :param topic: Topic DocType Object
-		"""
-		contents = topic.get_contents()
-		progress = []
-		if contents:
-			for content in contents:
-				if content.doctype in ("Article", "Video"):
-					status = check_content_completion(content.name, content.doctype, course_enrollment_name)
-					progress.append(
-						{
-							"content": content.name,
-							"content_type": content.doctype,
-							"is_complete": status,
-						}
-					)
-				elif content.doctype == "Quiz":
-					status, score, result, _time_taken = check_quiz_completion(
-						content, course_enrollment_name
-					)
-					progress.append(
-						{
-							"content": content.name,
-							"content_type": content.doctype,
-							"is_complete": status,
-							"score": score,
-							"result": result,
-						}
-					)
-		return progress
 
-	def enroll_in_course(self, course_name, program_enrollment=None, enrollment_date=None):
-		"""Return an existing Course Enrollment for the student and course.
+def creates_student_user(company):
+	"""Whether a new student of the Company gets a portal user. On until the institution says No."""
+	return get_profile(company=company).create_student_user != "No"
 
-		Creating Course Enrollments requires an Admission Register and Fee Term, so this
-		helper only looks up enrollments that already exist.
-		"""
-		enrollment_name = frappe.db.exists(
-			"Course Enrollment",
-			{"student": self.name, "course": course_name, "docstatus": ("<", 2)},
+
+def get_default_customer_group():
+	if frappe.db.exists("Customer Group", CUSTOMER_GROUP):
+		return CUSTOMER_GROUP
+	return frappe.db.get_single_value("Selling Settings", "customer_group")
+
+
+def validate_active_student(student):
+	"""Stop a transaction for a disabled student. Call it wherever a student is picked."""
+	if not frappe.db.get_value("Student", student, "enabled"):
+		frappe.throw(
+			_("Student {0} is disabled and cannot be used in new transactions.").format(frappe.bold(student)),
+			title=_("Disabled Student"),
 		)
-		if not enrollment_name:
-			frappe.throw(
-				_(
-					"No Course Enrollment found for Student {0} and Course {1}. "
-					"Enroll the student through Admission instead."
-				).format(frappe.bold(self.name), frappe.bold(course_name))
-			)
-		return frappe.get_doc("Course Enrollment", enrollment_name)
-
-
-def get_timeline_data(doctype, name):
-	"""Return timeline for attendance"""
-	return dict(
-		frappe.db.sql(
-			"""select unix_timestamp(`date`), count(*)
-		from `tabStudent Attendance` where
-			student=%s
-			and `date` > date_sub(curdate(), interval 1 year)
-			and docstatus = 1 and status = 'Present'
-			group by date""",
-			name,
-		)
-	)

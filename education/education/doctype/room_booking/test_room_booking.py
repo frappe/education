@@ -19,7 +19,7 @@ def make_room(name="_Test Booking Room", capacity=10, **kwargs):
 			"doctype": "Room",
 			"room_name": name,
 			"room_type": "Meeting Room",
-			"seating_capacity": capacity,
+			"capacity": capacity,
 			"company": company,
 			"campus": get_test_campus(company),
 			**kwargs,

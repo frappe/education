@@ -8,79 +8,58 @@
  "document_type": "Document",
  "engine": "InnoDB",
  "field_order": [
-  "section_break_1",
-  "enabled",
-  "section_break_3",
+  "naming_series",
   "first_name",
   "middle_name",
   "last_name",
-  "student_applicant",
-  "column_break_4",
-  "naming_series",
-  "joining_date",
-  "user",
-  "student_email_id",
-  "image",
-  "section_break_7",
-  "email_address",
-  "date_of_birth",
-  "blood_group",
-  "column_break_3",
-  "student_mobile_number",
-  "gender",
-  "nationality",
-  "address_tab",
-  "section_break_22",
-  "address_line_1",
-  "address_line_2",
-  "pincode",
-  "column_break_20",
-  "city",
-  "state",
-  "country",
-  "relations_tab",
-  "section_break_18",
-  "guardians",
-  "section_break_20",
-  "siblings",
-  "skills_tab",
-  "technical_skills",
-  "section_break_isip",
-  "self_assessed_skills",
-  "customer_details_tab",
-  "customer_details_section",
-  "customer",
-  "column_break_rgpi",
-  "customer_group",
-  "exit_tab",
-  "exit",
-  "date_of_leaving",
-  "leaving_certificate_number",
-  "alumni",
-  "column_break_31",
-  "reason_for_leaving",
   "student_name",
-  "connections_tab"
+  "column_break_identity",
+  "company",
+  "enabled",
+  "joining_date",
+  "image",
+  "personal_section",
+  "date_of_birth",
+  "gender",
+  "column_break_personal",
+  "blood_group",
+  "nationality",
+  "contact_section",
+  "email_id",
+  "mobile_no",
+  "column_break_contact",
+  "contact",
+  "user",
+  "address_contacts_section",
+  "address_html",
+  "column_break_address",
+  "contact_html",
+  "guardians_section",
+  "guardians",
+  "leaving_section",
+  "date_of_leaving",
+  "column_break_leaving",
+  "alumni",
+  "accounting_section",
+  "customer",
+  "column_break_accounting",
+  "customer_group"
  ],
  "fields": [
   {
-   "fieldname": "section_break_1",
-   "fieldtype": "Section Break"
-  },
-  {
-   "default": "1",
-   "fieldname": "enabled",
-   "fieldtype": "Check",
-   "label": "Enabled"
-  },
-  {
-   "fieldname": "section_break_3",
-   "fieldtype": "Section Break"
+   "default": "STU-.ABBR.-.YYYY.-",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "no_copy": 1,
+   "options": "STU-.ABBR.-.YYYY.-",
+   "print_hide": 1,
+   "reqd": 1,
+   "set_only_once": 1
   },
   {
    "fieldname": "first_name",
    "fieldtype": "Data",
-   "in_global_search": 1,
    "label": "First Name",
    "reqd": 1
   },
@@ -92,45 +71,44 @@
   {
    "fieldname": "last_name",
    "fieldtype": "Data",
-   "in_global_search": 1,
    "label": "Last Name"
   },
   {
-   "fieldname": "user",
-   "fieldtype": "Link",
-   "label": "User ID",
-   "options": "User"
+   "bold": 1,
+   "fieldname": "student_name",
+   "fieldtype": "Data",
+   "in_global_search": 1,
+   "in_list_view": 1,
+   "label": "Full Name",
+   "read_only": 1
   },
   {
-   "fieldname": "column_break_4",
+   "fieldname": "column_break_identity",
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "naming_series",
-   "fieldtype": "Select",
-   "label": "Naming Series",
-   "no_copy": 1,
-   "options": "EDU-STU-.YYYY.-",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "remember_last_selected_value": 1,
+   "reqd": 1,
    "set_only_once": 1
   },
   {
-   "fieldname": "student_email_id",
-   "fieldtype": "Data",
-   "in_global_search": 1,
-   "label": "Student Email Address",
-   "unique": 1
-  },
-  {
-   "fieldname": "student_mobile_number",
-   "fieldtype": "Data",
-   "in_global_search": 1,
-   "label": "Student Mobile Number"
+   "default": "1",
+   "description": "Disabled students cannot be picked for new transactions.",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "in_standard_filter": 1,
+   "label": "Enabled"
   },
   {
    "default": "Today",
    "fieldname": "joining_date",
    "fieldtype": "Date",
-   "in_list_view": 1,
    "label": "Joining Date"
   },
   {
@@ -138,10 +116,11 @@
    "fieldtype": "Attach Image",
    "hidden": 1,
    "label": "Image",
-   "width": "10"
+   "no_copy": 1,
+   "print_hide": 1
   },
   {
-   "fieldname": "section_break_7",
+   "fieldname": "personal_section",
    "fieldtype": "Section Break",
    "label": "Personal Details"
   },
@@ -151,20 +130,21 @@
    "label": "Date of Birth"
   },
   {
+   "fieldname": "gender",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Gender",
+   "options": "Gender"
+  },
+  {
+   "fieldname": "column_break_personal",
+   "fieldtype": "Column Break"
+  },
+  {
    "fieldname": "blood_group",
    "fieldtype": "Select",
    "label": "Blood Group",
    "options": "\nA+\nA-\nB+\nB-\nO+\nO-\nAB+\nAB-"
-  },
-  {
-   "fieldname": "column_break_3",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "gender",
-   "fieldtype": "Link",
-   "label": "Gender",
-   "options": "Gender"
   },
   {
    "fieldname": "nationality",
@@ -172,55 +152,67 @@
    "label": "Nationality"
   },
   {
-   "fieldname": "student_applicant",
-   "fieldtype": "Link",
-   "label": "Student Applicant",
-   "options": "Student Applicant",
-   "read_only": 1
+   "fieldname": "contact_section",
+   "fieldtype": "Section Break",
+   "label": "Contact Details"
   },
   {
-   "fieldname": "section_break_22",
-   "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "address_line_1",
+   "fieldname": "email_id",
    "fieldtype": "Data",
-   "label": "Address Line 1"
+   "label": "Email Address",
+   "options": "Email",
+   "description": "Must be unique within the Company. Mandatory when the institution creates a portal user for each student."
   },
   {
-   "fieldname": "address_line_2",
+   "fieldname": "mobile_no",
    "fieldtype": "Data",
-   "label": "Address Line 2"
+   "label": "Mobile Number",
+   "options": "Phone"
   },
   {
-   "fieldname": "pincode",
-   "fieldtype": "Data",
-   "label": "Pincode"
-  },
-  {
-   "fieldname": "column_break_20",
+   "fieldname": "column_break_contact",
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "city",
-   "fieldtype": "Data",
-   "label": "City"
-  },
-  {
-   "fieldname": "state",
-   "fieldtype": "Data",
-   "label": "State"
-  },
-  {
-   "fieldname": "country",
+   "description": "The person this student is. For someone who already studies at another institution of the group, pick their Contact. Leave blank to create one.",
+   "fieldname": "contact",
    "fieldtype": "Link",
-   "label": "Country",
-   "options": "Country"
+   "label": "Person (Contact)",
+   "options": "Contact",
+   "set_only_once": 1
   },
   {
-   "fieldname": "section_break_18",
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "Portal User",
+   "options": "User"
+  },
+  {
+   "fieldname": "address_contacts_section",
    "fieldtype": "Section Break",
-   "label": "Guardian Details"
+   "label": "Address and Contacts",
+   "depends_on": "eval:!doc.__islocal"
+  },
+  {
+   "fieldname": "address_html",
+   "fieldtype": "HTML",
+   "label": "Address HTML",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_address",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "contact_html",
+   "fieldtype": "HTML",
+   "label": "Contact HTML",
+   "read_only": 1
+  },
+  {
+   "fieldname": "guardians_section",
+   "fieldtype": "Section Break",
+   "label": "Guardians"
   },
   {
    "fieldname": "guardians",
@@ -229,20 +221,10 @@
    "options": "Student Guardian"
   },
   {
-   "fieldname": "section_break_20",
+   "fieldname": "leaving_section",
    "fieldtype": "Section Break",
-   "label": "Sibling Details",
-   "options": "Country"
-  },
-  {
-   "fieldname": "siblings",
-   "fieldtype": "Table",
-   "label": "Siblings",
-   "options": "Student Sibling"
-  },
-  {
-   "fieldname": "exit",
-   "fieldtype": "Section Break"
+   "label": "Leaving",
+   "collapsible": 1
   },
   {
    "fieldname": "date_of_leaving",
@@ -250,131 +232,45 @@
    "label": "Date of Leaving"
   },
   {
-   "fieldname": "leaving_certificate_number",
-   "fieldtype": "Data",
-   "label": "Leaving Certificate Number"
-  },
-  {
-   "fieldname": "column_break_31",
+   "fieldname": "column_break_leaving",
    "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "reason_for_leaving",
-   "fieldtype": "Text",
-   "label": "Reason For Leaving"
-  },
-  {
-   "fieldname": "student_name",
-   "fieldtype": "Data",
-   "hidden": 1,
-   "label": "Student Name"
-  },
-  {
-   "fieldname": "address_tab",
-   "fieldtype": "Tab Break",
-   "label": "Address"
-  },
-  {
-   "fieldname": "relations_tab",
-   "fieldtype": "Tab Break",
-   "label": "Relations"
-  },
-  {
-   "fieldname": "exit_tab",
-   "fieldtype": "Tab Break",
-   "label": "Exit"
-  },
-  {
-   "fieldname": "connections_tab",
-   "fieldtype": "Tab Break",
-   "label": "Connections",
-   "show_dashboard": 1
-  },
-  {
-   "fieldname": "customer_details_tab",
-   "fieldtype": "Tab Break",
-   "label": "Customer Details"
-  },
-  {
-   "fieldname": "customer_details_section",
-   "fieldtype": "Section Break",
-   "label": "Customer Details"
-  },
-  {
-   "fieldname": "customer",
-   "fieldtype": "Link",
-   "label": "Customer",
-   "options": "Customer",
-   "read_only": 1
-  },
-  {
-   "fieldname": "customer_group",
-   "fieldtype": "Link",
-   "label": "Customer Group",
-   "options": "Customer Group"
-  },
-  {
-   "fieldname": "column_break_rgpi",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "skills_tab",
-   "fieldtype": "Tab Break",
-   "label": "Skills"
-  },
-  {
-   "fieldname": "technical_skills",
-   "fieldtype": "Table",
-   "label": "Technical Skills",
-   "options": "Technical Skill"
-  },
-  {
-   "fieldname": "section_break_isip",
-   "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "self_assessed_skills",
-   "fieldtype": "Table",
-   "label": "Self Assessed Skills",
-   "options": "Self Assessed Skill"
-  },
-  {
-   "fieldname": "email_address",
-   "fieldtype": "Data",
-   "in_global_search": 1,
-   "label": "Email Address",
-   "reqd": 1,
-   "unique": 1
   },
   {
    "default": "0",
    "fieldname": "alumni",
    "fieldtype": "Check",
-   "label": "Alumni?"
+   "in_standard_filter": 1,
+   "label": "Alumni"
+  },
+  {
+   "fieldname": "accounting_section",
+   "fieldtype": "Section Break",
+   "label": "Accounting",
+   "collapsible": 1
+  },
+  {
+   "description": "Created with the student; bills of this student go to it.",
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "no_copy": 1,
+   "options": "Customer",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_accounting",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Used when the customer is created. Defaults to Student.",
+   "fieldname": "customer_group",
+   "fieldtype": "Link",
+   "label": "Customer Group",
+   "options": "Customer Group"
   }
  ],
  "image_field": "image",
  "links": [
-  {
-   "group": "Admission",
-   "link_doctype": "Course Enrollment",
-   "link_fieldname": "student"
-  },
-  {
-   "group": "Student Activity",
-   "link_doctype": "Student Log",
-   "link_fieldname": "student"
-  },
-  {
-   "group": "Assessment",
-   "link_doctype": "Assessment Result",
-   "link_fieldname": "student"
-  },
-  {
-   "group": "Assessment",
-   "link_doctype": "Grade Book",
-   "link_fieldname": "student"
-  },
   {
    "group": "Attendance",
    "link_doctype": "Student Attendance",
@@ -384,9 +280,14 @@
    "group": "Attendance",
    "link_doctype": "Student Leave Application",
    "link_fieldname": "student"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Student Log",
+   "link_fieldname": "student"
   }
  ],
- "modified": "2026-10-30 13:28:05.016103",
+ "modified": "2026-12-14 10:49:28.261379",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Student",
@@ -394,21 +295,43 @@
  "owner": "Administrator",
  "permissions": [
   {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
    "read": 1,
-   "role": "Faculty"
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "System Manager",
+   "import": 1
   },
   {
    "create": 1,
    "delete": 1,
    "email": 1,
    "export": 1,
-   "import": 1,
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "Academics User",
    "share": 1,
-   "write": 1
+   "write": 1,
+   "role": "Education Manager",
+   "import": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Academics User",
+   "import": 1
   },
   {
    "email": 1,
@@ -416,15 +339,26 @@
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "Student",
-   "share": 1
+   "share": 1,
+   "role": "Faculty"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "role": "Student"
   }
  ],
  "row_format": "Dynamic",
+ "search_fields": "student_name,email_id",
  "show_name_in_global_search": 1,
  "show_title_field_in_link": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "title_field": "student_name"
+ "title_field": "student_name",
+ "track_changes": 1
 }

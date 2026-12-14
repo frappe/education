@@ -71,10 +71,8 @@ education.setup_facility_query = function (frm) {
 
 function bind_campus_forms() {
   for (const doctype of [
-    'Room',
     'Facility',
     'Hostel',
-    'Building',
     'Admission Register',
     'Course Enrollment',
     'Fees',

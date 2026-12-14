@@ -2,20 +2,19 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on('Guardian', {
-  refresh: function (frm) {
-    if (!frm.doc.user && !frm.is_new()) {
-      frm.add_custom_button(__('Invite as User'), function () {
-        return frappe.call({
+  refresh(frm) {
+    if (frm.is_new() || frm.doc.user) {
+      return
+    }
+    frm.add_custom_button(__('Invite to Portal'), () => {
+      frappe
+        .call({
           method:
             'education.education.doctype.guardian.guardian.invite_guardian',
-          args: {
-            guardian: frm.doc.name,
-          },
-          callback: function (r) {
-            frm.set_value('user', r.message)
-          },
+          args: { guardian: frm.doc.name },
+          freeze: true,
         })
-      })
-    }
+        .then(() => frm.reload_doc())
+    })
   },
 })

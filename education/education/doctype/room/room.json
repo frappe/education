@@ -1,7 +1,7 @@
 {
  "actions": [],
  "allow_import": 1,
- "autoname": "HTL-ROOM-.YYYY.-.#####",
+ "autoname": "ROOM-.#####",
  "creation": "2015-09-09 16:20:14.613061",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -9,27 +9,26 @@
   "room_name",
   "room_number",
   "room_type",
-  "column_break_type",
-  "seating_capacity",
+  "capacity",
   "disabled",
-  "location_section",
-  "company",
-  "campus",
   "column_break_location",
   "building",
   "floor",
+  "campus",
+  "company",
   "facilities_section",
-  "facilities",
-  "connections_tab"
+  "facilities"
  ],
  "fields": [
   {
    "fieldname": "room_name",
    "fieldtype": "Data",
+   "in_list_view": 1,
    "label": "Room Name",
    "reqd": 1
   },
   {
+   "description": "The number on the door, such as RM204. Unique within a building.",
    "fieldname": "room_number",
    "fieldtype": "Data",
    "in_list_view": 1,
@@ -41,17 +40,12 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Room Type",
-   "options": "\nClassroom\nLecture Hall\nLaboratory\nComputer Lab\nExam Hall\nLibrary\nAuditorium\nSports Facility\nMeeting Room\nOther"
+   "options": "\nClassroom\nLecture Hall\nLaboratory\nComputer Lab\nWorkshop\nExam Hall\nLibrary\nAuditorium\nSports Facility\nMeeting Room\nOther"
   },
   {
-   "fieldname": "column_break_type",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "seating_capacity",
+   "fieldname": "capacity",
    "fieldtype": "Int",
-   "in_list_view": 1,
-   "label": "Seating Capacity",
+   "label": "Capacity",
    "non_negative": 1
   },
   {
@@ -62,26 +56,6 @@
    "label": "Disabled"
   },
   {
-   "fieldname": "location_section",
-   "fieldtype": "Section Break",
-   "label": "Location"
-  },
-  {
-   "fieldname": "company",
-   "fieldtype": "Link",
-   "label": "Company",
-   "options": "Company"
-  },
-  {
-   "description": "Required on new rooms once this company has a campus. Leave blank to keep an existing room shared across sites.",
-   "fieldname": "campus",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "in_standard_filter": 1,
-   "label": "Campus",
-   "options": "Campus"
-  },
-  {
    "fieldname": "column_break_location",
    "fieldtype": "Column Break"
   },
@@ -89,22 +63,33 @@
    "description": "The room takes its campus from the building.",
    "fieldname": "building",
    "fieldtype": "Link",
-   "in_standard_filter": 1,
    "label": "Building",
    "options": "Building"
   },
   {
-   "fieldname": "connections_tab",
-   "fieldtype": "Tab Break",
-   "label": "Connections",
-   "show_dashboard": 1
-  },
-  {
    "fieldname": "floor",
    "fieldtype": "Link",
-   "in_standard_filter": 1,
    "label": "Floor",
    "options": "Floor"
+  },
+  {
+   "description": "Leave blank for a virtual or off-site room that every campus of the Company may use.",
+   "fieldname": "campus",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Campus",
+   "options": "Campus"
+  },
+  {
+   "description": "Comes from the building or campus. A room is never used by another Company.",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "remember_last_selected_value": 1,
+   "reqd": 1,
+   "set_only_once": 1
   },
   {
    "fieldname": "facilities_section",
@@ -119,11 +104,11 @@
   }
  ],
  "links": [],
- "modified": "2026-10-12 21:19:58.351617",
+ "modified": "2026-12-14 12:41:52.730416",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Room",
- "naming_rule": "Expression",
+ "naming_rule": "Expression (old style)",
  "owner": "Administrator",
  "permissions": [
   {
@@ -134,15 +119,50 @@
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "Academics User",
    "share": 1,
-   "write": 1
+   "write": 1,
+   "role": "System Manager"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Education Manager"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Academics User"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "role": "Faculty"
   }
  ],
  "row_format": "Dynamic",
- "search_fields": "room_number,campus",
+ "search_fields": "room_number,building,campus",
+ "show_title_field_in_link": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "title_field": "room_name"
+ "title_field": "room_name",
+ "track_changes": 1
 }
