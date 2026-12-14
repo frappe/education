@@ -40,17 +40,17 @@ def execute(filters=None):
 			stud_details = frappe.db.get_value(
 				"Student",
 				student.student,
-				["student_email_id", "student_mobile_number"],
+				["email_id", "mobile_no"],
 				as_dict=True,
 			)
 
-			if stud_details.student_email_id:
-				row += [stud_details.student_email_id]
+			if stud_details.email_id:
+				row += [stud_details.email_id]
 			else:
 				row += [""]
 
-			if stud_details.student_mobile_number:
-				row += [stud_details.student_mobile_number]
+			if stud_details.mobile_no:
+				row += [stud_details.mobile_no]
 			else:
 				row += [""]
 

@@ -62,9 +62,7 @@ def make_campus(name, company=None):
 	company = company or get_test_company()
 	if frappe.db.exists("Campus", name):
 		return frappe.get_doc("Campus", name)
-	return frappe.get_doc(
-		{"doctype": "Campus", "campus_name": name, "campus_code": name[-3:].upper(), "company": company}
-	).insert()
+	return frappe.get_doc({"doctype": "Campus", "campus_name": name, "company": company}).insert()
 
 
 def make_user(email, roles, campus=None):
@@ -114,7 +112,7 @@ def make_student(email, gender="Male"):
 			"doctype": "Student",
 			"first_name": "Hostel",
 			"last_name": email.split("@")[0],
-			"email_address": email,
+			"email_id": email,
 			"gender": gender,
 		}
 	).insert()

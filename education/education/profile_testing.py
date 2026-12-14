@@ -1,8 +1,8 @@
 # Copyright (c) 2026, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
 
-"""Test helpers for the Institution Profile, Institution Settings, Program, its levels and
-the academic calendar."""
+"""Test helpers for the Institution Profile, Institution Settings, Program, its levels, the
+academic calendar and the core masters (Student, Campus, Building, Room)."""
 
 import frappe
 from frappe.tests import IntegrationTestCase
@@ -19,6 +19,7 @@ SITE_VALUES = {
 	"cohort_key": "Intake",
 	"class_groups": "Optional",
 	"guardian_mode": "Optional",
+	"create_student_user": "Yes",
 	"registration_mode": "Self-registration",
 	"first_period_lapse_rule": "Allow late registration",
 	"assessment_engine": "GPA",
@@ -155,4 +156,35 @@ def ensure_company(company, abbr):
 			"country": template.country,
 			"chart_of_accounts": "Standard",
 		}
+	).insert()
+
+
+def make_student(email=None, company=COMPANY, first_name="Test", last_name="Student", **values):
+	return frappe.get_doc(
+		{
+			"doctype": "Student",
+			"first_name": first_name,
+			"last_name": last_name,
+			"email_id": email,
+			"company": company,
+			**values,
+		}
+	).insert()
+
+
+def make_campus(name="Main Campus", company=COMPANY, **values):
+	return frappe.get_doc({"doctype": "Campus", "campus_name": name, "company": company, **values}).insert()
+
+
+def make_building(campus, name="Science Block", **values):
+	return frappe.get_doc({"doctype": "Building", "building_name": name, "campus": campus, **values}).insert()
+
+
+def make_room(name="Lab 1", **values):
+	return frappe.get_doc({"doctype": "Room", "room_name": name, **values}).insert()
+
+
+def make_unit(code="CSC 201", company=COMPANY, **values):
+	return frappe.get_doc(
+		{"doctype": "Unit", "unit_name": "Data Structures", "unit_code": code, "company": company, **values}
 	).insert()

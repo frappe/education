@@ -1,0 +1,161 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "autoname": "",
+ "creation": "2026-12-14 10:49:12.960286",
+ "description": "A unit taught and assessed, such as a subject, a course unit or a unit of competency.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "unit_name",
+  "unit_code",
+  "department",
+  "column_break_identity",
+  "company",
+  "credits_section",
+  "credits",
+  "column_break_credits",
+  "contact_hours",
+  "notional_hours"
+ ],
+ "fields": [
+  {
+   "fieldname": "unit_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Unit Name",
+   "reqd": 1
+  },
+  {
+   "description": "Part of the ID, such as CSC 201. Each Company uses a code once.",
+   "fieldname": "unit_code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Unit Code",
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Department",
+   "options": "Department"
+  },
+  {
+   "fieldname": "column_break_identity",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "remember_last_selected_value": 1,
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "credits_section",
+   "fieldtype": "Section Break",
+   "label": "Credits and Hours"
+  },
+  {
+   "description": "Used when the program curriculum sets no credits for this unit.",
+   "fieldname": "credits",
+   "fieldtype": "Float",
+   "label": "Default Credits",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "column_break_credits",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "contact_hours",
+   "fieldtype": "Float",
+   "label": "Contact Hours",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "notional_hours",
+   "fieldtype": "Float",
+   "label": "Notional Hours",
+   "non_negative": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-14 12:07:39.518274",
+ "modified_by": "Administrator",
+ "module": "Education",
+ "name": "Unit",
+ "naming_rule": "By script",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "System Manager"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Education Manager"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Academics User"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "role": "Faculty"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "role": "Student"
+  }
+ ],
+ "row_format": "Dynamic",
+ "search_fields": "unit_name",
+ "show_name_in_global_search": 1,
+ "show_title_field_in_link": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "unit_name",
+ "track_changes": 1
+}

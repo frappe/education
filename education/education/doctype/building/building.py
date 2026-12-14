@@ -5,38 +5,36 @@ from typing import Any
 
 import frappe
 from frappe import _
+from frappe.contacts.address_and_contact import load_address_and_contact
 from frappe.model.document import Document
 from frappe.query_builder.functions import IfNull
 
 from education.education.doctype.campus.campus import validate_campus
-from education.education.doctype.facility.facility import validate_facilities
 
 
 class Building(Document):
+	"""A building on a campus. Its Company is the campus's and never changes, so a building
+	moves only between campuses of one Company."""
+
+	def onload(self):
+		load_address_and_contact(self)
+
 	def validate(self):
-		validate_campus(self, required=True)
+		validate_campus(self)
 		self.validate_unique_name()
 		self.validate_building_type()
 		self.validate_floor_count()
 		self.validate_hostel_rooms_campus()
-		validate_facilities(self, self.campus)
 
 	def on_update(self):
 		if self.is_new():
 			return
-		if self.has_value_changed("company") or self.has_value_changed("campus"):
-			# Rooms take their site from the building.
-			frappe.db.set_value(
-				"Room",
-				{"building": self.name},
-				{"company": self.company, "campus": self.campus},
-				update_modified=False,
-			)
+		if self.has_value_changed("campus"):
+			# rooms take their campus from the building
+			frappe.db.set_value("Room", {"building": self.name}, "campus", self.campus, update_modified=False)
 
 	def validate_unique_name(self):
-		filters = {"building_name": self.building_name, "company": self.company, "name": ("!=", self.name)}
-		if self.campus:
-			filters["campus"] = self.campus
+		filters = {"building_name": self.building_name, "campus": self.campus, "name": ("!=", self.name)}
 		existing = frappe.db.get_value("Building", filters)
 		if existing:
 			frappe.throw(

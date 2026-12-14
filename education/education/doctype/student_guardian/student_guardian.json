@@ -22,29 +22,27 @@
    "fetch_from": "guardian.guardian_name",
    "fieldname": "guardian_name",
    "fieldtype": "Data",
-   "in_global_search": 1,
    "in_list_view": 1,
    "label": "Guardian Name",
-   "read_only": 1,
-   "reqd": 1
+   "read_only": 1
   },
   {
    "fieldname": "relation",
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Relation",
-   "options": "\nMother\nFather\nOthers"
+   "options": "\nMother\nFather\nGuardian\nOther"
   }
  ],
  "istable": 1,
  "links": [],
- "modified": "2023-02-14 17:05:21.300964",
+ "modified": "2026-12-14 10:49:31.056599",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Student Guardian",
  "owner": "Administrator",
  "permissions": [],
- "quick_entry": 1,
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": []

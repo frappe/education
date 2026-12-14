@@ -2,70 +2,68 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on('Student', {
-  refresh: function (frm) {
-    frm.set_query('user', function (doc) {
-      return {
-        filters: {
-          ignore_user_type: 1,
-        },
-      }
-    })
+  setup(frm) {
+    frm.set_query('user', () => ({ filters: { ignore_user_type: 1 } }))
+    // each guardian once
+    frm.set_query('guardian', 'guardians', (doc) => ({
+      filters: [
+        [
+          'name',
+          'not in',
+          (doc.guardians || []).map((row) => row.guardian).filter(Boolean),
+        ],
+      ],
+    }))
+  },
 
-    if (!frm.is_new()) {
-      frm.add_custom_button(__('Accounting Ledger'), function () {
+  refresh(frm) {
+    education.render_address_and_contact(frm)
+    set_email_reqd(frm)
+    if (frm.doc.customer) {
+      frm.add_custom_button(__('Accounting Ledger'), () => {
         frappe.set_route('query-report', 'General Ledger', {
           party_type: 'Customer',
           party: frm.doc.customer,
         })
       })
     }
+  },
 
-    frappe.db
-      .get_single_value('Education Settings', 'user_creation_skip')
-      .then((r) => {
-        if (cint(r) !== 1) {
-          frm.set_df_property('email_address', 'reqd', 1)
+  company(frm) {
+    set_email_reqd(frm)
+  },
+
+  // a person already studying at another institution: start from their Contact
+  contact(frm) {
+    if (!frm.doc.contact) {
+      return
+    }
+    const fields = [
+      'first_name',
+      'middle_name',
+      'last_name',
+      'gender',
+      'email_id',
+      'mobile_no',
+    ]
+    frappe.db.get_value('Contact', frm.doc.contact, fields).then((r) => {
+      const contact = r.message || {}
+      for (const fieldname of fields) {
+        if (contact[fieldname] && !frm.doc[fieldname]) {
+          frm.set_value(fieldname, contact[fieldname])
         }
-      })
+      }
+    })
   },
 })
 
-frappe.ui.form.on('Student Guardian', {
-  guardians_add: function (frm) {
-    frm.fields_dict['guardians'].grid.get_field('guardian').get_query =
-      function (doc) {
-        let guardian_list = []
-        if (!doc.__islocal) guardian_list.push(doc.guardian)
-        $.each(doc.guardians, function (idx, val) {
-          if (val.guardian) guardian_list.push(val.guardian)
-        })
-        return { filters: [['Guardian', 'name', 'not in', guardian_list]] }
-      }
-  },
-})
-
-frappe.ui.form.on('Technical Skill', {
-  technical_skills_add: function (frm) {
-    frm.fields_dict['technical_skills'].grid.get_field('skill').get_query =
-      function (doc) {
-        var skills_list = []
-        $.each(doc.technical_skills, function (idx, val) {
-          if (val.skill) skills_list.push(val.skill)
-        })
-        return { filters: [['Skill', 'name', 'not in', skills_list]] }
-      }
-  },
-})
-
-frappe.ui.form.on('Self Assessed Skill', {
-  self_assessed_skills_add: function (frm) {
-    frm.fields_dict['technical_skills'].grid.get_field('skill').get_query =
-      function (doc) {
-        var skills_list = []
-        $.each(doc.self_assessed_skills, function (idx, val) {
-          if (val.skill) skills_list.push(val.skill)
-        })
-        return { filters: [['Skill', 'name', 'not in', skills_list]] }
-      }
-  },
-})
+// A new student needs an email address when the institution creates portal users.
+function set_email_reqd(frm) {
+  if (!frm.is_new() || !frm.doc.company) {
+    frm.toggle_reqd('email_id', false)
+    return
+  }
+  education.profile.get(null, frm.doc.company).then((profile) => {
+    frm.toggle_reqd('email_id', profile.create_student_user !== 'No')
+  })
+}

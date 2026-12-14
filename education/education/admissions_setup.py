@@ -9,8 +9,9 @@ Existing records are never overwritten, so schools can edit them.
 import frappe
 
 APPLICANT_ROLE = "Admissions Applicant"
+GUARDIAN_ROLE = "Guardian"
 # an approved applicant gets the Student role too
-PORTAL_ROLES = (APPLICANT_ROLE, "Student")
+PORTAL_ROLES = (APPLICANT_ROLE, "Student", GUARDIAN_ROLE)
 APPLICANT_HOME_PAGE = "/student-portal"
 KANBAN_BOARD = "Admissions Pipeline"
 KANBAN_FIELD = "application_status"
@@ -68,21 +69,26 @@ def setup_portal_roles():
 	and a user with such a role becomes a System User. So turn it off even if the role exists.
 	"""
 	for role in PORTAL_ROLES:
-		if not frappe.db.exists("Role", role):
-			frappe.get_doc({"doctype": "Role", "role_name": role, "desk_access": 0}).insert(
-				ignore_permissions=True
-			)
+		setup_portal_role(role)
 
-		doc = frappe.get_doc("Role", role)
-		changed = bool(doc.desk_access)
-		# saving the Role (not set_value) also changes its users back to Website Users
-		doc.desk_access = 0
-		if role == APPLICANT_ROLE and not doc.home_page:
-			# where login sends applicants; the portal then picks the intakes or their applications
-			doc.home_page = APPLICANT_HOME_PAGE
-			changed = True
-		if changed:
-			doc.save(ignore_permissions=True)
+
+def setup_portal_role(role):
+	"""Create a portal role, or turn desk access off on an existing one."""
+	if not frappe.db.exists("Role", role):
+		frappe.get_doc({"doctype": "Role", "role_name": role, "desk_access": 0}).insert(
+			ignore_permissions=True
+		)
+
+	doc = frappe.get_doc("Role", role)
+	changed = bool(doc.desk_access)
+	# saving the Role (not set_value) also changes its users back to Website Users
+	doc.desk_access = 0
+	if role == APPLICANT_ROLE and not doc.home_page:
+		# where login sends applicants; the portal then picks the intakes or their applications
+		doc.home_page = APPLICANT_HOME_PAGE
+		changed = True
+	if changed:
+		doc.save(ignore_permissions=True)
 
 
 def add_applicant_role(user):

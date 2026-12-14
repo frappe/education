@@ -77,7 +77,7 @@ standard_portal_menu_items = [
 ]
 
 default_roles = [
-	{"role": "Student", "doctype": "Student", "email_field": "student_email_id"},
+	{"role": "Student", "doctype": "Student", "email_field": "email_id"},
 ]
 
 accounting_dimension_doctypes = ["Fees", "Fee Schedule", "Fee Structure", "Fee Term"]
@@ -131,6 +131,7 @@ global_search_doctypes = {
 		{"doctype": "Student Leave Application", "index": 21},
 		{"doctype": "Student Log", "index": 22},
 		{"doctype": "Room", "index": 23},
+		{"doctype": "Unit", "index": 24},
 		{"doctype": "Subject Schedule", "index": 24},
 		{"doctype": "Student Attendance", "index": 25},
 		{"doctype": "Announcement", "index": 26},
@@ -214,11 +215,13 @@ after_install = "education.install.after_install"
 # Permissions evaluated in scripted ways
 
 permission_query_conditions = {
+	"Guardian": "education.education.doctype.guardian.guardian.get_permission_query_conditions",
 	"Student Applicant": "education.education.doctype.student_applicant.student_applicant.get_permission_query_conditions",
 	"Admission Interview": "education.education.doctype.admission_interview.admission_interview.get_permission_query_conditions",
 }
 
 has_permission = {
+	"Guardian": "education.education.doctype.guardian.guardian.has_permission",
 	"Student Applicant": "education.education.doctype.student_applicant.student_applicant.has_permission",
 	"Admission Interview": "education.education.doctype.admission_interview.admission_interview.has_permission",
 }

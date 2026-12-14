@@ -18,6 +18,8 @@
   "column_break_exam",
   "exam_min_attendance",
   "exam_requires_fee_clearance",
+  "students_section",
+  "create_student_user",
   "branding_section",
   "email_account"
  ],
@@ -95,6 +97,18 @@
    "label": "Requires Fee Clearance"
   },
   {
+   "fieldname": "students_section",
+   "fieldtype": "Section Break",
+   "label": "Students"
+  },
+  {
+   "description": "Leave blank to use the Institution Profile.",
+   "fieldname": "create_student_user",
+   "fieldtype": "Select",
+   "label": "Create Student Users",
+   "options": "\nYes\nNo"
+  },
+  {
    "collapsible": 1,
    "description": "The logo and letter head come from the Company.",
    "fieldname": "branding_section",
@@ -110,7 +124,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-12 13:35:06.815760",
+ "modified": "2026-12-14 10:51:24.093615",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Institution Settings",

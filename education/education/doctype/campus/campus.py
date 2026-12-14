@@ -3,33 +3,22 @@
 
 import frappe
 from frappe import _
+from frappe.contacts.address_and_contact import load_address_and_contact
 from frappe.model.document import Document
+
+from education.education.company import append_company_abbr, set_company
 
 
 class Campus(Document):
-	def validate(self):
-		self.campus_code = self.campus_code.strip().upper() if self.campus_code else None
-		self.validate_main_campus()
+	def onload(self):
+		load_address_and_contact(self)
 
-	def validate_main_campus(self):
-		if not self.is_main_campus or self.disabled:
-			return
+	def before_insert(self):
+		set_company(self)
 
-		filters = {
-			"company": self.company,
-			"is_main_campus": 1,
-			"disabled": 0,
-		}
-		if not self.is_new():
-			filters["name"] = ["!=", self.name]
-
-		existing = frappe.db.exists("Campus", filters)
-		if existing:
-			frappe.throw(
-				_("Company {0} already has a main campus {1}.").format(
-					frappe.bold(self.company), frappe.bold(existing)
-				)
-			)
+	def autoname(self):
+		# Companies may each have a campus of the same name
+		self.name = append_company_abbr(self.campus_name, self.company)
 
 
 def company_has_campus(company):

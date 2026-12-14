@@ -22,7 +22,7 @@ class RoomBooking(Document):
 			frappe.throw(_("To Time must be after From Time."))
 
 	def validate_capacity(self):
-		capacity = cint(frappe.db.get_value("Room", self.room, "seating_capacity"))
+		capacity = cint(frappe.db.get_value("Room", self.room, "capacity"))
 		if capacity and cint(self.attendees) > capacity:
 			frappe.throw(
 				_("Room {0} seats {1}, but {2} attendees are expected.").format(

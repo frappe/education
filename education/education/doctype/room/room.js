@@ -9,8 +9,12 @@ frappe.ui.form.on('Room', {
       if (frm.doc.company) {
         filters.company = frm.doc.company
       }
-      if (frm.doc.campus) {
-        filters.campus = frm.doc.campus
+      return { filters }
+    })
+    frm.set_query('campus', () => {
+      const filters = { disabled: 0 }
+      if (frm.doc.company) {
+        filters.company = frm.doc.company
       }
       return { filters }
     })
@@ -25,7 +29,7 @@ frappe.ui.form.on('Room', {
     if (!frm.doc.building) {
       return
     }
-    // The room takes its site from the building, unless another building was picked since.
+    // the room takes its campus and Company from the building, unless another one was picked since
     const picked = frm.doc.building
     frappe.db.get_value('Building', picked, ['company', 'campus']).then((r) => {
       if (frm.doc.building !== picked) {
@@ -37,10 +41,17 @@ frappe.ui.form.on('Room', {
         .then(() => frm.set_value('campus', building.campus))
     })
   },
+
+  campus(frm) {
+    if (!frm.doc.campus || frm.doc.company) {
+      return
+    }
+    frappe.db.get_value('Campus', frm.doc.campus, 'company').then((r) => {
+      frm.set_value('company', (r.message || {}).company)
+    })
+  },
 })
 
 function toggle_location(frm) {
-  const from_building = Boolean(frm.doc.building)
-  frm.set_df_property('company', 'read_only', from_building)
-  frm.set_df_property('campus', 'read_only', from_building)
+  frm.set_df_property('campus', 'read_only', Boolean(frm.doc.building))
 }
