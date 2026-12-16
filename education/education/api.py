@@ -11,6 +11,7 @@ from frappe.model.mapper import get_mapped_doc
 from frappe.utils import cstr, flt, getdate, today
 from frappe.utils.dateutils import get_dates_from_timegrain
 
+from education.education.doctype.grading_scale.grading_scale import get_band
 from education.education.doctype.student_batch_name.student_batch_name import (
 	get_batch_students as get_students_of_batch,
 )
@@ -349,29 +350,11 @@ def get_grade_details(grading_scale: str, percentage: float | str):
 	if not grading_scale:
 		return details
 
-	intervals = frappe.get_all(
-		"Grading Scale Interval",
-		fields=[
-			"grade_code",
-			"gpa",
-			"include_gpa",
-			"earn_credits",
-			"minimum_percentage",
-			"maximum_percentage",
-		],
-		filters={"parent": grading_scale},
-		order_by="minimum_percentage desc",
-	)
-
-	percentage = flt(percentage)
-	for interval in intervals:
-		if flt(interval.minimum_percentage) <= percentage <= flt(interval.maximum_percentage):
-			details.grade_code = interval.grade_code
-			details.gpa = flt(interval.gpa)
-			details.include_gpa = 1 if interval.include_gpa else 0
-			details.earn_credits = 1 if interval.earn_credits else 0
-			return details
-
+	band = get_band(grading_scale, flt(percentage))
+	details.grade_code = band.grade
+	details.gpa = band.grade_points
+	details.include_gpa = 1
+	details.earn_credits = band.is_passing
 	return details
 
 

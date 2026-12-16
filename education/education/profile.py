@@ -29,8 +29,17 @@ SITE_KEYS = (
 	"exam_requires_fee_clearance",
 )
 
-# Rules that a Company's Institution Settings may override.
-COMPANY_KEYS = ("registration_mode", "first_period_lapse_rule", "attendance_mode", "create_student_user")
+# Rules set only per Company, because they link records of one Company.
+COMPANY_ONLY_KEYS = ("grading_scale",)
+
+# Rules that a Company's Institution Settings may override or set.
+COMPANY_KEYS = (
+	"registration_mode",
+	"first_period_lapse_rule",
+	"attendance_mode",
+	"create_student_user",
+	*COMPANY_ONLY_KEYS,
+)
 
 # Overridden together, and only when Institution Settings turns the override on,
 # because a blank checkbox cannot mean "use the site value".
@@ -108,6 +117,7 @@ class ProfileBuilder:
 		# Until the Institution Profile is saved, the site sets no rules.
 		site = frappe.get_cached_doc("Institution Profile") if get_institution_type() else {}
 		profile = {key: site.get(key) for key in SITE_KEYS}
+		profile.update(dict.fromkeys(COMPANY_ONLY_KEYS))
 		profile.update(self.get_company_overrides())
 		if self.program:
 			profile.update(self.program.get_overrides())

@@ -127,9 +127,6 @@ class GradeBook(Document):
 		if not self.grading_scale:
 			frappe.throw(_("Grading Scale is mandatory"))
 
-		if frappe.db.get_value("Grading Scale", self.grading_scale, "docstatus") != 1:
-			frappe.throw(_("Grading Scale {0} must be submitted").format(frappe.bold(self.grading_scale)))
-
 	def reset_if_identity_changed(self):
 		if self.is_new() or self.status != "Computed":
 			return

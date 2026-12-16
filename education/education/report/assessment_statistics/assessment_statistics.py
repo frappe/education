@@ -91,10 +91,10 @@ def get_data(assessment_plan, grading_scale):
 def get_chart(data, grading_scale):
 	if grading_scale:
 		labels = frappe.get_all(
-			"Grading Scale Interval",
-			filters={"parent": grading_scale},
-			pluck="grade_code",
-			order_by="minimum_percentage desc",
+			"Grading Scale Band",
+			filters={"parent": grading_scale, "parenttype": "Grading Scale"},
+			pluck="grade",
+			order_by="idx asc",
 		)
 		counts = {label: 0 for label in labels}
 		for row in data:

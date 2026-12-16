@@ -18,6 +18,8 @@
   "column_break_exam",
   "exam_min_attendance",
   "exam_requires_fee_clearance",
+  "assessment_section",
+  "grading_scale",
   "students_section",
   "create_student_user",
   "branding_section",
@@ -97,6 +99,18 @@
    "label": "Requires Fee Clearance"
   },
   {
+   "fieldname": "assessment_section",
+   "fieldtype": "Section Break",
+   "label": "Assessment"
+  },
+  {
+   "description": "Used when no assessment scheme sets a scale. A newer version of it applies from its effective date.",
+   "fieldname": "grading_scale",
+   "fieldtype": "Link",
+   "label": "Default Grading Scale",
+   "options": "Grading Scale"
+  },
+  {
    "fieldname": "students_section",
    "fieldtype": "Section Break",
    "label": "Students"
@@ -124,7 +138,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-14 10:51:24.093615",
+ "modified": "2026-12-16 13:47:18.204736",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Institution Settings",

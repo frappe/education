@@ -2,12 +2,15 @@
 # For license information, please see license.txt
 
 """Test helpers for the Institution Profile, Institution Settings, Program, its levels, the
-academic calendar and the core masters (Student, Campus, Building, Room)."""
+academic calendar, the core masters (Student, Campus, Building, Room) and grading scales."""
+
+import copy
 
 import frappe
 from frappe.tests import IntegrationTestCase
 
 from education.education.profile import clear_profile_cache, get_institution_type
+from education.presets.grading_scales import GRADING_SCALE_PRESETS
 
 COMPANY = "_Test Company"
 OTHER_COMPANY = "_Test Company 1"
@@ -187,4 +190,19 @@ def make_room(name="Lab 1", **values):
 def make_unit(code="CSC 201", company=COMPANY, **values):
 	return frappe.get_doc(
 		{"doctype": "Unit", "unit_name": "Data Structures", "unit_code": code, "company": company, **values}
+	).insert()
+
+
+def make_grading_scale(name="Test Scale", company=COMPANY, scale_type="Marks to grade points", **values):
+	"""A scale with the example range and bands of its type, unless others are given."""
+	example = copy.deepcopy(GRADING_SCALE_PRESETS[scale_type])
+	return frappe.get_doc(
+		{
+			"doctype": "Grading Scale",
+			"scale_name": name,
+			"scale_type": scale_type,
+			"company": company,
+			**example,
+			**values,
+		}
 	).insert()

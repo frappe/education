@@ -240,39 +240,39 @@ def create_room(room_name="Test Room"):
 
 
 def create_grading_scale(grading_scale_name="_Test Grading Scale"):
-	if frappe.db.exists("Grading Scale", grading_scale_name):
-		return
-
+	"""A Marks to grade points scale; returns its name, which carries the version and Company."""
 	company = frappe.db.get_value(
 		"Company", {"company_name": "_Test Company"}, "name"
 	) or frappe.db.get_value("Company", {}, "name")
+	existing = frappe.db.get_value("Grading Scale", {"scale_name": grading_scale_name, "company": company})
+	if existing:
+		return existing
 
 	grading_scale = frappe.new_doc("Grading Scale")
-	grading_scale.grading_scale_name = grading_scale_name
-	if company:
-		grading_scale.company = company
+	grading_scale.scale_name = grading_scale_name
+	grading_scale.scale_type = "Marks to grade points"
+	grading_scale.company = company
 	grades = {
-		"A": (80, 100, 4.0, 1, 1),
-		"B": (70, 79, 3.0, 1, 1),
-		"C": (60, 69, 2.0, 1, 1),
-		"D": (50, 59, 1.0, 1, 1),
-		"F": (0, 49, 0.0, 1, 0),
+		"A": (80, 100, 4.0, 1),
+		"B": (70, 79, 3.0, 1),
+		"C": (60, 69, 2.0, 1),
+		"D": (50, 59, 1.0, 1),
+		"F": (0, 49, 0.0, 0),
 	}
-	for grade, (minimum, maximum, gpa, include_gpa, earn_credits) in grades.items():
+	for grade, (minimum, maximum, grade_points, is_passing) in grades.items():
 		grading_scale.append(
-			"intervals",
+			"bands",
 			{
-				"grade_code": grade,
-				"minimum_percentage": minimum,
-				"maximum_percentage": maximum,
-				"gpa": gpa,
-				"include_gpa": include_gpa,
-				"earn_credits": earn_credits,
+				"grade": grade,
+				"from_score": minimum,
+				"to_score": maximum,
+				"grade_points": grade_points,
+				"is_passing": is_passing,
 			},
 		)
 
-	grading_scale.save()
-	grading_scale.submit()
+	grading_scale.insert()
+	return grading_scale.name
 
 
 def create_company(company_name):
