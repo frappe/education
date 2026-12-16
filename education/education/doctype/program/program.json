@@ -106,8 +106,14 @@
    "label": "Billing Basis"
   }
  ],
- "links": [],
- "modified": "2026-12-11 16:09:41.598118",
+ "links": [
+  {
+   "group": "Curriculum",
+   "link_doctype": "Program Curriculum",
+   "link_fieldname": "program"
+  }
+ ],
+ "modified": "2026-12-16 16:52:07.583124",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Program",

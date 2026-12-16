@@ -22,6 +22,7 @@ from education.education.profile_testing import (
 	make_institution_settings,
 	make_intake,
 	make_program,
+	make_program_curriculum,
 	make_room,
 	make_student,
 	make_unit,
@@ -41,9 +42,10 @@ COMPANY_RECORDS = (
 	"Unit",
 	"Room",
 	"Grading Scale",
+	"Program Curriculum",
 )
 # Company records that take the Company of their parent record.
-CHILD_RECORDS = ("Academic Period", "Intake")
+CHILD_RECORDS = ("Academic Period", "Intake", "Program Curriculum")
 # A built doctype with an optional Company that links a Department, standing in for a shared master.
 SHARED_MASTER = "Faculty"
 SHARED_DEPARTMENT = "All Departments"
@@ -259,8 +261,9 @@ def make_records_of_both_companies():
 	for company in (COMPANY, OTHER_COMPANY):
 		year = make_academic_year(company=company).name
 		campus = make_campus(company=company).name
+		program = make_program(company=company).name
 		for doctype, name in (
-			("Program", make_program(company=company).name),
+			("Program", program),
 			("Academic Year", year),
 			("Academic Period", make_academic_period(year, "Semester 1", "2026-09-07", "2026-12-18").name),
 			("Intake", make_intake(year).name),
@@ -270,6 +273,7 @@ def make_records_of_both_companies():
 			("Unit", make_unit(company=company).name),
 			("Room", make_room(company=company).name),
 			("Grading Scale", make_grading_scale(company=company).name),
+			("Program Curriculum", make_program_curriculum(program).name),
 		):
 			records.setdefault(doctype, []).append(name)
 	return records
