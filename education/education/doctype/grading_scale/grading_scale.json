@@ -1,75 +1,204 @@
 {
  "actions": [],
- "allow_bulk_edit": 1,
- "allow_rename": 1,
- "autoname": "field:grading_scale_name",
+ "allow_import": 1,
+ "autoname": "",
  "creation": "2016-08-26 03:06:53.922972",
+ "description": "Turns scores into grades, or holds ordered levels or outcomes.",
  "doctype": "DocType",
- "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
-  "grading_scale_name",
+  "scale_name",
+  "scale_type",
+  "description",
+  "column_break_details",
   "company",
-  "grading_intervals_section",
-  "intervals",
-  "amended_from",
-  "connections_tab"
+  "version",
+  "effective_from",
+  "disabled",
+  "locked",
+  "range_section",
+  "minimum_score",
+  "column_break_range",
+  "maximum_score",
+  "bands_section",
+  "bands",
+  "versions_section",
+  "previous_version",
+  "column_break_versions",
+  "superseded_by"
  ],
  "fields": [
   {
-   "fieldname": "grading_scale_name",
+   "description": "Part of the ID, such as University 4.0. Each version has a name of its own.",
+   "fieldname": "scale_name",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Grading Scale Name",
+   "label": "Scale Name",
    "reqd": 1,
-   "unique": 1
+   "set_only_once": 1
   },
   {
-   "fieldname": "grading_intervals_section",
-   "fieldtype": "Section Break",
-   "label": "Grading Scale Intervals"
-  },
-  {
-   "fieldname": "intervals",
-   "fieldtype": "Table",
-   "label": "Intervals",
-   "options": "Grading Scale Interval",
+   "fieldname": "scale_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Scale Type",
+   "options": "\nMarks to grade\nMarks to grade points\nLevels\nCompetence\nPass/Fail\nClassification",
    "reqd": 1
   },
   {
-   "fieldname": "amended_from",
-   "fieldtype": "Link",
-   "label": "Amended From",
-   "no_copy": 1,
-   "options": "Grading Scale",
-   "print_hide": 1,
-   "read_only": 1
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  },
+  {
+   "fieldname": "column_break_details",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "company",
    "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "Company",
    "options": "Company",
+   "remember_last_selected_value": 1,
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "version",
+   "fieldtype": "Int",
+   "label": "Version",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "default": "Today",
+   "description": "The date from which this version applies.",
+   "fieldname": "effective_from",
+   "fieldtype": "Date",
+   "label": "Effective From",
+   "no_copy": 1,
    "reqd": 1
   },
   {
-   "fieldname": "connections_tab",
-   "fieldtype": "Tab Break",
-   "label": "Connections",
-   "show_dashboard": 1
+   "default": "0",
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled"
+  },
+  {
+   "default": "0",
+   "description": "Set when a result first uses this scale. A locked scale cannot change; create a new version instead.",
+   "fieldname": "locked",
+   "fieldtype": "Check",
+   "in_standard_filter": 1,
+   "label": "Locked",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:['Marks to grade', 'Marks to grade points', 'Classification'].includes(doc.scale_type)",
+   "description": "The bands must cover this range. A Classification scale uses the range of the average, such as 0 to 4 for a CGPA.",
+   "fieldname": "range_section",
+   "fieldtype": "Section Break",
+   "label": "Score Range"
+  },
+  {
+   "default": "0",
+   "fieldname": "minimum_score",
+   "fieldtype": "Float",
+   "label": "Lowest Score",
+   "precision": "2"
+  },
+  {
+   "fieldname": "column_break_range",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "100",
+   "fieldname": "maximum_score",
+   "fieldtype": "Float",
+   "label": "Highest Score",
+   "precision": "2"
+  },
+  {
+   "fieldname": "bands_section",
+   "fieldtype": "Section Break",
+   "label": "Bands"
+  },
+  {
+   "description": "A score gets the band with the highest From that it reaches. Levels and outcomes are listed best first.",
+   "fieldname": "bands",
+   "fieldtype": "Table",
+   "label": "Bands",
+   "options": "Grading Scale Band",
+   "reqd": 1
+  },
+  {
+   "collapsible": 1,
+   "depends_on": "eval:doc.previous_version || doc.superseded_by",
+   "fieldname": "versions_section",
+   "fieldtype": "Section Break",
+   "label": "Versions"
+  },
+  {
+   "fieldname": "previous_version",
+   "fieldtype": "Link",
+   "label": "Previous Version",
+   "no_copy": 1,
+   "options": "Grading Scale",
+   "read_only": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "column_break_versions",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "superseded_by",
+   "fieldtype": "Link",
+   "label": "Superseded By",
+   "no_copy": 1,
+   "options": "Grading Scale",
+   "read_only": 1
   }
  ],
- "is_submittable": 1,
  "links": [],
- "modified": "2026-08-13 02:50:11.005987",
+ "modified": "2026-12-16 15:12:36.871402",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Grading Scale",
- "naming_rule": "By fieldname",
+ "naming_rule": "By script",
  "owner": "Administrator",
  "permissions": [
   {
-   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Education Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
    "create": 1,
    "delete": 1,
    "email": 1,
@@ -79,13 +208,32 @@
    "report": 1,
    "role": "Academics User",
    "share": 1,
-   "submit": 1,
    "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Faculty",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Student",
+   "share": 1
   }
  ],
- "quick_entry": 1,
  "row_format": "Dynamic",
+ "search_fields": "scale_name,scale_type",
+ "show_name_in_global_search": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "track_changes": 1
 }

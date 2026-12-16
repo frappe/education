@@ -10,21 +10,20 @@ from education.education.test_utils import create_grading_scale
 
 class TestAssessmentResult(FrappeTestCase):
 	def setUp(self):
-		create_grading_scale()
+		self.grading_scale = create_grading_scale()
 
 	def tearDown(self):
 		frappe.db.rollback()
 
 	def test_grade(self):
-		grade = get_grade("_Test Grading Scale", 80)
+		grade = get_grade(self.grading_scale, 80)
 		self.assertEqual("A", grade)
 
-		grade = get_grade("_Test Grading Scale", 70)
+		grade = get_grade(self.grading_scale, 70)
 		self.assertEqual("B", grade)
 
 	def test_grade_details_include_gpa(self):
-		scale_name = "_Test GPA Grading Scale"
-		create_grading_scale(scale_name)
+		scale_name = create_grading_scale("_Test GPA Grading Scale")
 		details = get_grade_details(scale_name, 80)
 		self.assertEqual("A", details.grade_code)
 		self.assertEqual(4.0, details.gpa)

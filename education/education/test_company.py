@@ -18,6 +18,7 @@ from education.education.profile_testing import (
 	make_academic_year,
 	make_building,
 	make_campus,
+	make_grading_scale,
 	make_institution_settings,
 	make_intake,
 	make_program,
@@ -39,6 +40,7 @@ COMPANY_RECORDS = (
 	"Building",
 	"Unit",
 	"Room",
+	"Grading Scale",
 )
 # Company records that take the Company of their parent record.
 CHILD_RECORDS = ("Academic Period", "Intake")
@@ -267,6 +269,7 @@ def make_records_of_both_companies():
 			("Building", make_building(campus).name),
 			("Unit", make_unit(company=company).name),
 			("Room", make_room(company=company).name),
+			("Grading Scale", make_grading_scale(company=company).name),
 		):
 			records.setdefault(doctype, []).append(name)
 	return records

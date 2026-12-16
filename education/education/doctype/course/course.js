@@ -6,14 +6,6 @@ frappe.ui.form.on('Course', {
     //   })
     // }
 
-    frm.set_query('default_grading_scale', function () {
-      return {
-        filters: {
-          docstatus: 1,
-        },
-      }
-    })
-
     frm.set_query('grade_template', function () {
       return {
         filters: {
