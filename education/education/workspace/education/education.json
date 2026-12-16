@@ -742,7 +742,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Academics",
-   "link_count": 9,
+   "link_count": 11,
    "link_type": "DocType",
    "onboard": 0,
    "type": "Card Break"
@@ -800,6 +800,26 @@
   {
    "hidden": 0,
    "is_query_report": 0,
+   "label": "Program Curriculum",
+   "link_count": 0,
+   "link_to": "Program Curriculum",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Unit Category",
+   "link_count": 0,
+   "link_to": "Unit Category",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
    "label": "Course",
    "link_count": 0,
    "link_to": "Course",
@@ -838,7 +858,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-14 10:58:41.306572",
+ "modified": "2026-12-16 16:52:41.209873",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Education",

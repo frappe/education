@@ -1,0 +1,254 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "autoname": "",
+ "creation": "2026-12-16 16:47:15.290481",
+ "description": "The versioned list of a program's units, with credits, categories and completion totals.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "curriculum_name",
+  "program",
+  "description",
+  "column_break_identity",
+  "company",
+  "version",
+  "effective_from",
+  "disabled",
+  "locked",
+  "credits_section",
+  "total_credits_required",
+  "classification_scale",
+  "column_break_credits",
+  "min_credits_per_period",
+  "max_credits_per_period",
+  "category_minimums_section",
+  "category_minimums",
+  "units_section",
+  "units",
+  "versions_section",
+  "previous_version"
+ ],
+ "fields": [
+  {
+   "description": "Part of the ID, such as BSc Computer Science 2025. Each version has a name of its own.",
+   "fieldname": "curriculum_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Curriculum Name",
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "program",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Program",
+   "options": "Program",
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  },
+  {
+   "fieldname": "column_break_identity",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "program.company",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1,
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "version",
+   "fieldtype": "Int",
+   "label": "Version",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "description": "Cohorts that start on or after this date follow this version.",
+   "fieldname": "effective_from",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Effective From",
+   "no_copy": 1,
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled"
+  },
+  {
+   "default": "0",
+   "description": "Set when a cohort or an enrollment first follows this curriculum. A locked curriculum cannot change; create a new version instead.",
+   "fieldname": "locked",
+   "fieldtype": "Check",
+   "in_standard_filter": 1,
+   "label": "Locked",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "credits_section",
+   "fieldtype": "Section Break",
+   "label": "Credits"
+  },
+  {
+   "description": "Credits a student needs to complete the program. The units may add up to more, because students choose among electives. 0 if the program does not count credits.",
+   "fieldname": "total_credits_required",
+   "fieldtype": "Float",
+   "label": "Total Credits Required",
+   "non_negative": 1
+  },
+  {
+   "description": "Turns the final average into a class, such as First Class or Distinction.",
+   "fieldname": "classification_scale",
+   "fieldtype": "Link",
+   "label": "Classification Scale",
+   "options": "Grading Scale"
+  },
+  {
+   "fieldname": "column_break_credits",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "0 for no minimum.",
+   "fieldname": "min_credits_per_period",
+   "fieldtype": "Float",
+   "label": "Minimum Credits per Period",
+   "non_negative": 1
+  },
+  {
+   "description": "0 for no maximum.",
+   "fieldname": "max_credits_per_period",
+   "fieldtype": "Float",
+   "label": "Maximum Credits per Period",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "category_minimums_section",
+   "fieldtype": "Section Break",
+   "label": "Category Minimums"
+  },
+  {
+   "description": "Credits a student needs from the units of each category.",
+   "fieldname": "category_minimums",
+   "fieldtype": "Table",
+   "label": "Category Minimums",
+   "options": "Program Curriculum Category"
+  },
+  {
+   "fieldname": "units_section",
+   "fieldtype": "Section Break",
+   "label": "Units"
+  },
+  {
+   "description": "The levels listed here are the levels of the program.",
+   "fieldname": "units",
+   "fieldtype": "Table",
+   "label": "Units",
+   "options": "Program Curriculum Unit"
+  },
+  {
+   "collapsible": 1,
+   "depends_on": "eval:doc.previous_version",
+   "fieldname": "versions_section",
+   "fieldtype": "Section Break",
+   "label": "Versions"
+  },
+  {
+   "fieldname": "previous_version",
+   "fieldtype": "Link",
+   "label": "Previous Version",
+   "no_copy": 1,
+   "options": "Program Curriculum",
+   "read_only": 1,
+   "set_only_once": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-16 16:47:15.290481",
+ "modified_by": "Administrator",
+ "module": "Education",
+ "name": "Program Curriculum",
+ "naming_rule": "By script",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Education Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Academics User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Faculty",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Student",
+   "share": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "search_fields": "curriculum_name,program",
+ "show_name_in_global_search": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

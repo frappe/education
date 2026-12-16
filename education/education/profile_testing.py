@@ -2,7 +2,8 @@
 # For license information, please see license.txt
 
 """Test helpers for the Institution Profile, Institution Settings, Program, its levels, the
-academic calendar, the core masters (Student, Campus, Building, Room) and grading scales."""
+academic calendar, the core masters (Student, Campus, Building, Room), grading scales and
+program curricula."""
 
 import copy
 
@@ -15,6 +16,8 @@ from education.presets.grading_scales import GRADING_SCALE_PRESETS
 COMPANY = "_Test Company"
 OTHER_COMPANY = "_Test Company 1"
 QUALIFICATION_LEVEL = "Profile Test Bachelor"
+ACADEMIC_LEVELS = (("Profile Test Year 1", 1), ("Profile Test Year 2", 2))
+UNIT_CATEGORIES = ("Profile Test Core", "Profile Test Elective")
 
 SITE_VALUES = {
 	"institution_type": "University",
@@ -43,8 +46,12 @@ class ProfileTestCase(IntegrationTestCase):
 		super().setUp()
 		ensure_company(OTHER_COMPANY, "_TC1")
 		set_institution_profile()
-		# made here, because the users that tests switch to may only read levels
+		# made here, because the users that tests switch to may only read these lists
 		make_qualification_level()
+		for name, sequence in ACADEMIC_LEVELS:
+			make_academic_level(name, sequence)
+		for name in UNIT_CATEGORIES:
+			make_unit_category(name)
 
 	def tearDown(self):
 		# tests switch users; the next test starts as Administrator
@@ -129,6 +136,20 @@ def make_qualification_level(name=QUALIFICATION_LEVEL, sequence=6):
 	).insert()
 
 
+def make_academic_level(name, sequence):
+	if frappe.db.exists("Academic Level", name):
+		return frappe.get_doc("Academic Level", name)
+	return frappe.get_doc(
+		{"doctype": "Academic Level", "academic_level_name": name, "sequence": sequence}
+	).insert()
+
+
+def make_unit_category(name):
+	if frappe.db.exists("Unit Category", name):
+		return frappe.get_doc("Unit Category", name)
+	return frappe.get_doc({"doctype": "Unit Category", "category_name": name}).insert()
+
+
 def make_institution_settings(company=COMPANY, **values):
 	return frappe.get_doc({"doctype": "Institution Settings", "company": company, **values}).insert()
 
@@ -206,3 +227,27 @@ def make_grading_scale(name="Test Scale", company=COMPANY, scale_type="Marks to 
 			**values,
 		}
 	).insert()
+
+
+def make_program_curriculum(
+	program, name="Test Curriculum 2026", effective_from="2026-01-01", units=(), **values
+):
+	"""A curriculum of the program. Units are curriculum_unit() rows or (unit, level, category,
+	credits) tuples; None credits take the unit's default."""
+	return frappe.get_doc(
+		{
+			"doctype": "Program Curriculum",
+			"curriculum_name": name,
+			"program": program,
+			"effective_from": effective_from,
+			"units": [row if isinstance(row, dict) else curriculum_unit(*row) for row in units],
+			**values,
+		}
+	).insert()
+
+
+def curriculum_unit(unit, academic_level=ACADEMIC_LEVELS[0][0], unit_category=None, credits=None, period=0):
+	row = {"unit": unit, "academic_level": academic_level, "unit_category": unit_category, "period": period}
+	if credits is not None:
+		row["credits"] = credits
+	return row
