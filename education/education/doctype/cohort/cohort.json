@@ -1,0 +1,220 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "autoname": "",
+ "creation": "2026-12-21 13:44:00.481681",
+ "description": "Students of one program who joined together, such as BSc Computer Science - September 2026.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "cohort_name",
+  "program",
+  "intake",
+  "academic_year",
+  "column_break_identity",
+  "company",
+  "campus",
+  "study_mode",
+  "status",
+  "curriculum_section",
+  "curriculum_version",
+  "expected_completion",
+  "column_break_coordinator",
+  "cohort_coordinator",
+  "cohort_coordinator_name"
+ ],
+ "fields": [
+  {
+   "description": "Such as BSc Computer Science - September 2026. Left blank, it is made from the program and intake.",
+   "fieldname": "cohort_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Cohort Name",
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "program",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Program",
+   "options": "Program",
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "description": "When the students of this cohort joined.",
+   "fieldname": "intake",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Intake",
+   "options": "Intake",
+   "set_only_once": 1
+  },
+  {
+   "description": "Comes from the intake. Set it yourself only when cohorts are grouped by academic year.",
+   "fieldname": "academic_year",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Academic Year",
+   "options": "Academic Year",
+   "reqd": 1,
+   "set_only_once": 1,
+   "read_only_depends_on": "eval:doc.intake",
+   "fetch_from": "intake.academic_year"
+  },
+  {
+   "fieldname": "column_break_identity",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "program.company",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1,
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "description": "Blank for a cohort of every campus.",
+   "fieldname": "campus",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Campus",
+   "options": "Campus",
+   "set_only_once": 1
+  },
+  {
+   "description": "Blank for a cohort of every study mode.",
+   "fieldname": "study_mode",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Study Mode",
+   "options": "Study Mode",
+   "set_only_once": 1
+  },
+  {
+   "default": "Active",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Active\nCompleted\nClosed",
+   "reqd": 1
+  },
+  {
+   "fieldname": "curriculum_section",
+   "fieldtype": "Section Break",
+   "label": "Curriculum and Completion"
+  },
+  {
+   "description": "The curriculum this cohort follows. Left blank, it is the version of the program in effect when the cohort starts. Saving locks it.",
+   "fieldname": "curriculum_version",
+   "fieldtype": "Link",
+   "label": "Curriculum Version",
+   "options": "Program Curriculum",
+   "reqd": 1
+  },
+  {
+   "fieldname": "expected_completion",
+   "fieldtype": "Date",
+   "label": "Expected Completion"
+  },
+  {
+   "fieldname": "column_break_coordinator",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cohort_coordinator",
+   "fieldtype": "Link",
+   "label": "Cohort Coordinator",
+   "options": "Employee"
+  },
+  {
+   "fetch_from": "cohort_coordinator.employee_name",
+   "fieldname": "cohort_coordinator_name",
+   "fieldtype": "Data",
+   "label": "Coordinator Name",
+   "read_only": 1,
+   "depends_on": "cohort_coordinator"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-21 13:44:00.481681",
+ "modified_by": "Administrator",
+ "module": "Education",
+ "name": "Cohort",
+ "naming_rule": "By script",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Education Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Academics User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Faculty",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Student",
+   "share": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "search_fields": "cohort_name,program,intake",
+ "show_name_in_global_search": 1,
+ "show_title_field_in_link": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "cohort_name",
+ "track_changes": 1
+}

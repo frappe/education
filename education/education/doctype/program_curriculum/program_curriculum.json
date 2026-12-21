@@ -181,8 +181,14 @@
    "set_only_once": 1
   }
  ],
- "links": [],
- "modified": "2026-12-16 16:47:15.290481",
+ "links": [
+  {
+   "group": "Cohorts",
+   "link_doctype": "Cohort",
+   "link_fieldname": "curriculum_version"
+  }
+ ],
+ "modified": "2026-12-21 13:45:15.346098",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Program Curriculum",

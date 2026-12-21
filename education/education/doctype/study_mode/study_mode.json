@@ -1,0 +1,94 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "allow_rename": 1,
+ "autoname": "field:study_mode_name",
+ "creation": "2026-12-21 13:43:23.856762",
+ "description": "How students attend a program, such as Full-time, Part-time, Evening or Online. One list for the whole site.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "study_mode_name",
+  "description"
+ ],
+ "fields": [
+  {
+   "fieldname": "study_mode_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Study Mode Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-21 13:43:23.856762",
+ "modified_by": "Administrator",
+ "module": "Education",
+ "name": "Study Mode",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Education Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Academics User",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Faculty",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Student",
+   "share": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "study_mode_name",
+ "sort_order": "ASC",
+ "states": [],
+ "track_changes": 1
+}

@@ -18,6 +18,7 @@ from education.education.profile_testing import (
 	make_academic_year,
 	make_building,
 	make_campus,
+	make_cohort,
 	make_grading_scale,
 	make_institution_settings,
 	make_intake,
@@ -43,9 +44,10 @@ COMPANY_RECORDS = (
 	"Room",
 	"Grading Scale",
 	"Program Curriculum",
+	"Cohort",
 )
 # Company records that take the Company of their parent record.
-CHILD_RECORDS = ("Academic Period", "Intake", "Program Curriculum")
+CHILD_RECORDS = ("Academic Period", "Intake", "Program Curriculum", "Cohort")
 # A built doctype with an optional Company that links a Department, standing in for a shared master.
 SHARED_MASTER = "Faculty"
 SHARED_DEPARTMENT = "All Departments"
@@ -262,18 +264,21 @@ def make_records_of_both_companies():
 		year = make_academic_year(company=company).name
 		campus = make_campus(company=company).name
 		program = make_program(company=company).name
+		intake = make_intake(year).name
+		curriculum = make_program_curriculum(program).name
 		for doctype, name in (
 			("Program", program),
 			("Academic Year", year),
 			("Academic Period", make_academic_period(year, "Semester 1", "2026-09-07", "2026-12-18").name),
-			("Intake", make_intake(year).name),
+			("Intake", intake),
 			("Student", make_student(f"company-{company}@example.com".replace(" ", "-"), company).name),
 			("Campus", campus),
 			("Building", make_building(campus).name),
 			("Unit", make_unit(company=company).name),
 			("Room", make_room(company=company).name),
 			("Grading Scale", make_grading_scale(company=company).name),
-			("Program Curriculum", make_program_curriculum(program).name),
+			("Program Curriculum", curriculum),
+			("Cohort", make_cohort(program, intake).name),
 		):
 			records.setdefault(doctype, []).append(name)
 	return records
