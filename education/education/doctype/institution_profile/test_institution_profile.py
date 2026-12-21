@@ -10,7 +10,11 @@ from education.education.profile import get_institution_type
 from education.education.profile_testing import (
 	ProfileTestCase,
 	forget_institution_profile,
+	make_academic_year,
+	make_cohort,
+	make_intake,
 	make_program,
+	make_program_curriculum,
 	set_institution_profile,
 )
 
@@ -81,3 +85,33 @@ class TestInstitutionProfile(ProfileTestCase):
 		options = profile.get_onload().engine_options
 		self.assertIn("Competent-NYC", options["assessment_engine"])
 		self.assertIn("Per faculty session", options["billing_basis"])
+
+	def test_cohort_key_can_change_while_no_cohorts_exist(self):
+		frappe.db.delete("Cohort")
+		profile = set_institution_profile(cohort_key="Academic Year")
+		self.assertEqual(profile.cohort_key, "Academic Year")
+
+	def test_cohort_key_is_locked_once_a_cohort_exists(self):
+		make_test_cohort()
+		self.assertRaisesRegex(
+			frappe.ValidationError,
+			"because cohorts exist",
+			set_institution_profile,
+			cohort_key="Academic Year",
+		)
+
+		profile = frappe.get_doc("Institution Profile")
+		profile.run_method("onload")
+		self.assertTrue(profile.get_onload().cohort_key_locked)
+
+	def test_cohort_separation_can_change_once_cohorts_exist(self):
+		make_test_cohort()
+		profile = set_institution_profile(separate_cohorts_by_campus=1)
+		self.assertTrue(profile.separate_cohorts_by_campus)
+
+
+def make_test_cohort():
+	program = make_program().name
+	make_program_curriculum(program)
+	intake = make_intake(make_academic_year().name).name
+	return make_cohort(program, intake)

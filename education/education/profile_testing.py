@@ -2,8 +2,8 @@
 # For license information, please see license.txt
 
 """Test helpers for the Institution Profile, Institution Settings, Program, its levels, the
-academic calendar, the core masters (Student, Campus, Building, Room), grading scales and
-program curricula."""
+academic calendar, the core masters (Student, Campus, Building, Room), grading scales,
+program curricula and cohorts."""
 
 import copy
 
@@ -23,6 +23,8 @@ SITE_VALUES = {
 	"institution_type": "University",
 	"period_type": "Semester",
 	"cohort_key": "Intake",
+	"separate_cohorts_by_campus": 0,
+	"separate_cohorts_by_study_mode": 0,
 	"class_groups": "Optional",
 	"guardian_mode": "Optional",
 	"create_student_user": "Yes",
@@ -251,3 +253,14 @@ def curriculum_unit(unit, academic_level=ACADEMIC_LEVELS[0][0], unit_category=No
 	if credits is not None:
 		row["credits"] = credits
 	return row
+
+
+def make_study_mode(name):
+	if frappe.db.exists("Study Mode", name):
+		return frappe.get_doc("Study Mode", name)
+	return frappe.get_doc({"doctype": "Study Mode", "study_mode_name": name}).insert()
+
+
+def make_cohort(program, intake=None, **values):
+	"""A cohort of the program. Its curriculum defaults to the program's version in effect."""
+	return frappe.get_doc({"doctype": "Cohort", "program": program, "intake": intake, **values}).insert()

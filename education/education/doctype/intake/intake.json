@@ -66,8 +66,14 @@
    "set_only_once": 1
   }
  ],
- "links": [],
- "modified": "2026-12-12 11:16:15.100977",
+ "links": [
+  {
+   "group": "Cohorts",
+   "link_doctype": "Cohort",
+   "link_fieldname": "intake"
+  }
+ ],
+ "modified": "2026-12-21 13:45:15.346098",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Intake",

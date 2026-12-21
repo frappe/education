@@ -63,9 +63,14 @@
    "group": "Calendar",
    "link_doctype": "Intake",
    "link_fieldname": "academic_year"
+  },
+  {
+   "group": "Cohorts",
+   "link_doctype": "Cohort",
+   "link_fieldname": "academic_year"
   }
  ],
- "modified": "2026-12-12 11:16:09.152318",
+ "modified": "2026-12-21 13:45:15.346098",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Academic Year",

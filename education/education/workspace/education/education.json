@@ -742,7 +742,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Academics",
-   "link_count": 11,
+   "link_count": 13,
    "link_type": "DocType",
    "onboard": 0,
    "type": "Card Break"
@@ -773,6 +773,16 @@
    "label": "Intake",
    "link_count": 0,
    "link_to": "Intake",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Cohort",
+   "link_count": 0,
+   "link_to": "Cohort",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -820,6 +830,16 @@
   {
    "hidden": 0,
    "is_query_report": 0,
+   "label": "Study Mode",
+   "link_count": 0,
+   "link_to": "Study Mode",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
    "label": "Course",
    "link_count": 0,
    "link_to": "Course",
@@ -858,7 +878,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-16 16:52:41.209873",
+ "modified": "2026-12-21 13:45:52.104417",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Education",

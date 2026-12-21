@@ -16,6 +16,8 @@ CACHE_KEY = "education:institution_profile"
 SITE_KEYS = (
 	"period_type",
 	"cohort_key",
+	"separate_cohorts_by_campus",
+	"separate_cohorts_by_study_mode",
 	"class_groups",
 	"guardian_mode",
 	"create_student_user",

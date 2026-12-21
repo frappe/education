@@ -111,9 +111,14 @@
    "group": "Curriculum",
    "link_doctype": "Program Curriculum",
    "link_fieldname": "program"
+  },
+  {
+   "group": "Cohorts",
+   "link_doctype": "Cohort",
+   "link_fieldname": "program"
   }
  ],
- "modified": "2026-12-16 16:52:07.583124",
+ "modified": "2026-12-21 13:45:15.346098",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Program",

@@ -10,6 +10,8 @@
   "academic_structure_section",
   "period_type",
   "cohort_key",
+  "separate_cohorts_by_campus",
+  "separate_cohorts_by_study_mode",
   "column_break_structure",
   "class_groups",
   "guardian_mode",
@@ -59,12 +61,26 @@
   },
   {
    "default": "Intake",
-   "description": "What groups students of one Program into a Cohort, besides the Program.",
+   "description": "What groups students of one Program into a Cohort, besides the Program. It cannot change once cohorts exist.",
    "fieldname": "cohort_key",
    "fieldtype": "Select",
    "label": "Cohort Key",
    "options": "Intake\nAdmission Round\nAcademic Year",
    "reqd": 1
+  },
+  {
+   "default": "0",
+   "description": "When on, students admitted to the same program and intake at different campuses join different cohorts.",
+   "fieldname": "separate_cohorts_by_campus",
+   "fieldtype": "Check",
+   "label": "Separate Cohorts by Campus"
+  },
+  {
+   "default": "0",
+   "description": "When on, students admitted to the same program and intake in different study modes join different cohorts.",
+   "fieldname": "separate_cohorts_by_study_mode",
+   "fieldtype": "Check",
+   "label": "Separate Cohorts by Study Mode"
   },
   {
    "fieldname": "column_break_structure",
@@ -185,7 +201,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-14 10:51:17.482903",
+ "modified": "2026-12-21 13:44:37.781568",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Institution Profile",

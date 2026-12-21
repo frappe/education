@@ -15,10 +15,12 @@ class InstitutionProfile(Document):
 		self.set_onload(
 			"institution_type_locked", bool(get_institution_type()) and is_institution_type_locked()
 		)
+		self.set_onload("cohort_key_locked", is_cohort_key_locked())
 
 	def validate(self):
 		validate_engine_fields(self)
 		self.validate_institution_type_lock()
+		self.validate_cohort_key_lock()
 
 	def on_update(self):
 		clear_profile_cache()
@@ -33,6 +35,21 @@ class InstitutionProfile(Document):
 				),
 				title=_("Institution Type Locked"),
 			)
+
+	def validate_cohort_key_lock(self):
+		# existing cohorts were grouped by the saved key
+		previous_key = frappe.db.get_single_value("Institution Profile", "cohort_key")
+		if previous_key and previous_key != self.cohort_key and is_cohort_key_locked():
+			frappe.throw(
+				_("Cohort Key cannot change from {0} because cohorts exist.").format(
+					frappe.bold(_(previous_key))
+				),
+				title=_("Cohort Key Locked"),
+			)
+
+
+def is_cohort_key_locked() -> bool:
+	return bool(frappe.get_all("Cohort", limit=1, pluck="name"))
 
 
 def is_institution_type_locked() -> bool:
