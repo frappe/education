@@ -13,6 +13,7 @@
 
     <script>
       window.csrf_token = '{{ csrf_token }}'
+      window.is_fc_site = {{ is_fc_site | tojson }}
       window.document.title = '{{ abbr }}'
       let link = document.querySelector("link[rel~='icon']");
       if (!link) {

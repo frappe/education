@@ -22,6 +22,12 @@
         />
       </div>
     </div>
+    <div
+      class="flex flex-col"
+      :class="isSidebarCollapsed ? 'items-center' : 'mx-2'"
+    >
+      <TrialBanner v-if="isFCSite" :isSidebarCollapsed="isSidebarCollapsed" />
+    </div>
     <SidebarLink
       :label="isSidebarCollapsed ? 'Expand' : 'Collapse'"
       :isCollapsed="isSidebarCollapsed"
@@ -54,6 +60,7 @@ import {
 } from 'lucide-vue-next'
 
 import UserDropdown from './UserDropdown.vue'
+import TrialBanner from './TrialBanner.vue'
 import { createResource } from 'frappe-ui'
 
 const links = [
@@ -95,6 +102,7 @@ const links = [
   // },
 ]
 
+const isFCSite = window.is_fc_site
 const isSidebarCollapsed = useStorage('sidebar_is_collapsed', false)
 
 // create a resource which call the function get_school_abbr_logo in api file using createResource
