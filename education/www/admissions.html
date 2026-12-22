@@ -1,0 +1,10 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+<h1>{{ title }}</h1>
+{% for doc in admissions %}
+	{% include "education/doctype/student_admission/templates/student_admission_row.html" %}
+{% else %}
+	<p class="text-muted">{{ _("No admissions are open right now.") }}</p>
+{% endfor %}
+{% endblock %}

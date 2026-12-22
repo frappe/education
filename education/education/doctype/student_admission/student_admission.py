@@ -33,17 +33,6 @@ class StudentAdmission(WebsiteGenerator):
 		return _("Admissions for {0}").format(self.academic_year)
 
 
-def get_list_context(context=None):
-	context.update(
-		{
-			"show_sidebar": True,
-			"title": _("Student Admissions"),
-			"get_list": get_admission_list,
-			"row_template": "education/doctype/student_admission/templates/student_admission_row.html",
-		}
-	)
-
-
 def get_admission_list(doctype, txt, filters, limit_start, limit_page_length=20, order_by="modified"):
 	return frappe.db.sql(
 		"""select name, title, academic_year, modified, admission_start_date, route,
