@@ -2,6 +2,11 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on('Student Leave Application', {
+  onload: function (frm) {
+    // the leave application restores or cancels its attendance records itself
+    frm.ignore_doctypes_on_cancel_all = ['Student Attendance']
+  },
+
   student: function (frm) {
     frappe.call({
       method:
