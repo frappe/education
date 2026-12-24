@@ -17,6 +17,7 @@
   "date",
   "status",
   "leave_application",
+  "status_before_leave",
   "amended_from",
   "link_nvfk"
  ],
@@ -85,6 +86,15 @@
    "read_only": 1
   },
   {
+   "fieldname": "status_before_leave",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Status Before Leave",
+   "no_copy": 1,
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
    "fieldname": "naming_series",
    "fieldtype": "Select",
    "label": "Series",
@@ -117,7 +127,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-09-29 20:19:10.752683",
+ "modified": "2026-12-24 02:59:53.902839",
  "modified_by": "Administrator",
  "module": "Education",
  "name": "Student Attendance",

@@ -8,7 +8,7 @@ import frappe
 from erpnext.setup.doctype.holiday_list.holiday_list import is_holiday
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import date_diff, flt, get_link_to_form, getdate
+from frappe.utils import date_diff, flt, formatdate, get_link_to_form, getdate
 
 from education.education.doctype.student_attendance.student_attendance import (
 	get_holiday_list,
@@ -18,8 +18,10 @@ from education.education.doctype.student_attendance.student_attendance import (
 class StudentLeaveApplication(Document):
 	def validate(self):
 		self.validate_holiday_list()
+		self.validate_mandatory()
 		self.validate_duplicate()
 		self.validate_from_to_dates("from_date", "to_date")
+		self.validate_subject_schedule()
 
 	def on_submit(self):
 		self.update_attendance()
@@ -27,26 +29,43 @@ class StudentLeaveApplication(Document):
 	def on_cancel(self):
 		self.cancel_attendance()
 
+	@property
+	def attendance_status(self):
+		return "Present" if self.mark_as_present else "Leave"
+
+	def validate_mandatory(self):
+		fieldname = "subject_schedule" if is_for_subject_schedule(self) else "student_batch"
+		if not self.get(fieldname):
+			frappe.throw(
+				_("{0} is mandatory").format(frappe.bold(_(self.meta.get_label(fieldname)))),
+				title=_("Mandatory Fields"),
+			)
+
 	def validate_duplicate(self):
-		data = frappe.db.sql(
-			"""select name from `tabStudent Leave Application`
-			where
-				((%(from_date)s > from_date and %(from_date)s < to_date) or
-				(%(to_date)s > from_date and %(to_date)s < to_date) or
-				(%(from_date)s <= from_date and %(to_date)s >= to_date)) and
-				name != %(name)s and student = %(student)s and docstatus < 2
-		""",
-			{
-				"from_date": self.from_date,
-				"to_date": self.to_date,
+		overlapping_applications = frappe.get_all(
+			"Student Leave Application",
+			filters={
+				"name": ("!=", self.name),
 				"student": self.student,
-				"name": self.name,
+				"from_date": ("<=", self.to_date),
+				"to_date": (">=", self.from_date),
+				"docstatus": ("<", 2),
 			},
-			as_dict=1,
+			fields=[
+				"name",
+				"attendance_based_on",
+				"student_batch",
+				"subject_schedule",
+				"from_date",
+				"to_date",
+			],
 		)
 
-		if data:
-			link = get_link_to_form("Student Leave Application", data[0].name)
+		for application in overlapping_applications:
+			if not self.covers_same_classes(application):
+				continue
+
+			link = get_link_to_form("Student Leave Application", application.name)
 			frappe.throw(
 				_("Leave application {0} already exists against the student {1}").format(
 					link, frappe.bold(self.student)
@@ -54,73 +73,126 @@ class StudentLeaveApplication(Document):
 				title=_("Duplicate Entry"),
 			)
 
+	def covers_same_classes(self, application):
+		"""A leave for a batch covers its classes in the leave period, a leave for a class only that class."""
+		if is_for_subject_schedule(self) and is_for_subject_schedule(application):
+			return self.subject_schedule == application.subject_schedule
+
+		if not is_for_subject_schedule(self) and not is_for_subject_schedule(application):
+			return self.student_batch == application.student_batch
+
+		class_leave, batch_leave = (
+			(self, application) if is_for_subject_schedule(self) else (application, self)
+		)
+		return frappe.db.exists(
+			"Subject Schedule",
+			{
+				"name": class_leave.subject_schedule,
+				"student_batch": batch_leave.student_batch,
+				"schedule_date": ("between", [batch_leave.from_date, batch_leave.to_date]),
+			},
+		)
+
+	def validate_subject_schedule(self):
+		if not is_for_subject_schedule(self):
+			return
+
+		schedule_date = self.get_schedule_date()
+		if not getdate(self.from_date) <= schedule_date <= getdate(self.to_date):
+			frappe.throw(
+				_("Subject Schedule {0} is on {1}, which is outside the leave period").format(
+					get_link_to_form("Subject Schedule", self.subject_schedule),
+					frappe.bold(formatdate(schedule_date)),
+				)
+			)
+
+	def get_schedule_date(self):
+		return getdate(frappe.db.get_value("Subject Schedule", self.subject_schedule, "schedule_date"))
+
 	def validate_holiday_list(self):
 		holiday_list = get_holiday_list()
 		self.total_leave_days = get_number_of_leave_days(self.from_date, self.to_date, holiday_list)
 
 	def update_attendance(self):
-		# get classes organized between from_date and to_date
-		_leave_classes = frappe.db.get_list(
-			"Subject Schedule",
-			filters={
-				"docstatus": 1,
-				"schedule_date": ("between", [self.from_date, self.to_date]),
-			},
-			fields=["name"],
-		)
+		if is_for_subject_schedule(self):
+			# a class takes place on a single day
+			dates = [self.get_schedule_date()]
+		else:
+			dates = daterange(getdate(self.from_date), getdate(self.to_date))
 
 		holiday_list = get_holiday_list()
 
-		for dt in daterange(getdate(self.from_date), getdate(self.to_date)):
-			date = dt.strftime("%Y-%m-%d")
-
+		for date in dates:
 			if is_holiday(holiday_list, date):
 				continue
 
-			attendance = frappe.db.exists(
-				"Student Attendance",
-				{"student": self.student, "date": date, "docstatus": ("!=", 2)},
-			)
+			attendance_records = self.get_attendance_records(date)
+			for attendance in attendance_records:
+				# keep the marked status, it is restored if the leave is cancelled
+				frappe.db.set_value(
+					"Student Attendance",
+					attendance.name,
+					{
+						"status": self.attendance_status,
+						"status_before_leave": attendance.status,
+						"leave_application": self.name,
+					},
+				)
 
-			status = "Present" if self.mark_as_present else "Leave"
-			if attendance:
-				# update existing attendance record
-				values = dict()
-				values["status"] = status
-				values["leave_application"] = self.name
-				frappe.db.set_value("Student Attendance", attendance, values)
-			else:
-				# make a new attendance record
-				doc = frappe.new_doc("Student Attendance")
-				doc.student = self.student
-				doc.student_name = self.student_name
-				doc.date = date
-				doc.leave_application = self.name
-				doc.status = status
-				if self.attendance_based_on == "Student Batch":
-					doc.student_batch = self.student_batch
-				else:
-					doc.subject_schedule = self.subject_schedule
-				doc.insert(ignore_permissions=True, ignore_mandatory=True)
-				doc.submit()
+			if not attendance_records:
+				self.create_attendance(date)
+
+	def get_attendance_records(self, date):
+		"""Return the attendance already marked for the class, or for the batch and all its classes that day."""
+		filters = {"student": self.student, "docstatus": ("!=", 2)}
+		if is_for_subject_schedule(self):
+			filters["subject_schedule"] = self.subject_schedule
+		else:
+			filters.update({"student_batch": self.student_batch, "date": date})
+
+		return frappe.get_all("Student Attendance", filters=filters, fields=["name", "status"])
+
+	def create_attendance(self, date):
+		doc = frappe.new_doc("Student Attendance")
+		doc.student = self.student
+		doc.student_name = self.student_name
+		doc.date = date
+		doc.leave_application = self.name
+		doc.status = self.attendance_status
+		if is_for_subject_schedule(self):
+			doc.subject_schedule = self.subject_schedule
+		else:
+			doc.student_batch = self.student_batch
+		doc.insert(ignore_permissions=True, ignore_mandatory=True)
+		doc.submit()
 
 	def cancel_attendance(self):
-		if self.docstatus == 2:
-			attendance = frappe.db.sql(
-				"""
-				SELECT name
-				FROM `tabStudent Attendance`
-				WHERE
-					student = %s and
-					(date between %s and %s) and
-					docstatus < 2
-			""",
-				(self.student, self.from_date, self.to_date),
-				as_dict=1,
+		attendance_records = frappe.get_all(
+			"Student Attendance",
+			filters={"leave_application": self.name, "docstatus": ("<", 2)},
+			fields=["name", "status", "status_before_leave"],
+		)
+
+		for attendance in attendance_records:
+			changed_after_leave = attendance.status != self.attendance_status
+			if not (attendance.status_before_leave or changed_after_leave):
+				# the record exists only because of this leave
+				frappe.db.set_value("Student Attendance", attendance.name, "docstatus", 2)
+				continue
+
+			frappe.db.set_value(
+				"Student Attendance",
+				attendance.name,
+				{
+					"status": attendance.status if changed_after_leave else attendance.status_before_leave,
+					"status_before_leave": None,
+					"leave_application": None,
+				},
 			)
 
-			for name in attendance:
-				frappe.db.set_value("Student Attendance", name, "docstatus", 2)
+
+def is_for_subject_schedule(leave_application):
+	return leave_application.attendance_based_on == "Subject Schedule"
 
 
 def daterange(start_date, end_date):
