@@ -5,7 +5,7 @@
 import frappe
 from frappe import _
 from frappe.query_builder import Order
-from frappe.query_builder.functions import Sum
+from frappe.query_builder.functions import Coalesce, Sum
 
 
 def execute(filters=None):
@@ -54,13 +54,17 @@ def get_data(filters=None):
 
 	sales_invoice = frappe.qb.DocType("Sales Invoice")
 	fee_schedule = frappe.qb.DocType("Fee Schedule")
+	fee_plan = frappe.qb.DocType("Fee Plan")
+	program = Coalesce(fee_schedule.program, fee_plan.program)
 
 	sales_invoice_details = (
 		frappe.qb.from_(sales_invoice)
-		.inner_join(fee_schedule)
+		.left_join(fee_schedule)
 		.on(sales_invoice.fee_schedule == fee_schedule.name)
+		.left_join(fee_plan)
+		.on(sales_invoice.fee_plan == fee_plan.name)
 		.select(
-			fee_schedule.program,
+			program.as_("program"),
 			(Sum(sales_invoice.grand_total) - Sum(sales_invoice.outstanding_amount)).as_("paid_amount"),
 			Sum(sales_invoice.outstanding_amount).as_("outstanding_amount"),
 			Sum(sales_invoice.grand_total).as_("grand_total"),
@@ -68,10 +72,10 @@ def get_data(filters=None):
 		.where(
 			(sales_invoice.docstatus == 1)
 			& (sales_invoice.student.isnotnull())
-			& (sales_invoice.posting_date >= filters.get("from_date"))
-			& (sales_invoice.posting_date < filters.get("to_date"))
+			& (fee_schedule.name.isnotnull() | fee_plan.name.isnotnull())
+			& (sales_invoice.posting_date.between(filters.get("from_date"), filters.get("to_date")))
 		)
-		.groupby(fee_schedule.program)
+		.groupby(program)
 		.orderby("paid_amount", order=Order.desc)
 	).run(as_dict=1)
 	fee = frappe.qb.DocType("Fees")
