@@ -23,3 +23,11 @@ class TestAssessmentResult(FrappeTestCase):
 
         grade = get_grade("_Test Grading Scale", 70)
         self.assertEqual("B", grade)
+
+    def test_grade_with_two_grading_scales(self):
+        create_grading_scale("_Test Pass Fail Scale", {"Pass": 40, "Fail": 0})
+
+        self.assertEqual("A", get_grade("_Test Grading Scale", 80))
+        self.assertEqual("Pass", get_grade("_Test Pass Fail Scale", 80))
+        self.assertEqual("Fail", get_grade("_Test Pass Fail Scale", 35))
+        self.assertEqual("F", get_grade("_Test Grading Scale", 35))
